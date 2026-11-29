@@ -28,3 +28,5 @@
 {"ts": "2026-11-15T07:22:27-08:00", "outcome": "landed", "multiday": {"outcome": "landed", "kept": 427, "raw": 1420, "html": true, "per_landing": {"FL": "ok:285", "SF": "ok:21", "PL": "ok:103", "HM": "ok:18"}}, "longrange": {"outcome": "landed", "kept": 904, "unresolved": 4, "html": true}}
 2026-11-15T08:25:12-07:00 ping=webhook
 {"ts": "2026-11-22T07:22:22-08:00", "outcome": "landed", "multiday": {"outcome": "landed", "kept": 448, "raw": 1455, "html": true, "per_landing": {"FL": "ok:280", "SF": "ok:15", "PL": "ok:108", "HM": "ok:45"}}, "longrange": {"outcome": "landed", "kept": 905, "unresolved": 1, "html": true}}
+2026-11-22T08:24:56-07:00 ping=webhook
+{"ts": "2026-11-29T07:22:21-08:00", "outcome": "landed", "multiday": {"outcome": "landed", "kept": 512, "raw": 1468, "html": true, "per_landing": {"FL": "ok:350", "SF": "ok:13", "PL": "ok:107", "HM": "ok:42"}}, "longrange": {"outcome": "landed", "kept": 906, "unresolved": 1, "html": true}}
