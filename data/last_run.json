@@ -1,10 +1,10 @@
 {
-  "digest": "58fd13f59e39aebb",
+  "digest": "715cdbaacc2ef757",
   "dry_run": false,
   "html_written": true,
   "longrange": {
-    "digest": "734e02de8be4a441",
-    "dropped_future": 1,
+    "digest": "72db06e58d4cefaa",
+    "dropped_future": 2,
     "html_written": true,
     "outcome": "landed",
     "per_boat": {
@@ -26,25 +26,25 @@
       },
       "independence": {
         "error": "",
-        "kept": 65,
+        "kept": 67,
         "name": "Independence",
-        "raw": 38,
+        "raw": 39,
         "status": "ok",
         "unresolved": 0
       },
       "intrepid": {
         "error": "",
-        "kept": 60,
+        "kept": 59,
         "name": "Intrepid",
-        "raw": 50,
+        "raw": 49,
         "status": "ok",
         "unresolved": 0
       },
       "polarissupreme": {
         "error": "",
-        "kept": 136,
+        "kept": 137,
         "name": "Polaris Supreme",
-        "raw": 86,
+        "raw": 87,
         "status": "ok",
         "unresolved": 0
       },
@@ -90,90 +90,90 @@
       },
       "vagabond": {
         "error": "",
-        "kept": 83,
+        "kept": 82,
         "name": "Vagabond",
-        "raw": 44,
+        "raw": 43,
         "status": "ok",
         "unresolved": 0
       }
     },
-    "prev_rows_kept": 905,
-    "rows_kept": 906,
+    "prev_rows_kept": 906,
+    "rows_kept": 907,
     "unresolved": 1
   },
   "multiday": {
-    "digest": "58fd13f59e39aebb",
+    "digest": "715cdbaacc2ef757",
     "html_written": true,
     "outcome": "landed",
     "per_landing": {
       "FL": {
         "error": "",
-        "kept": 350,
-        "pages": 13,
-        "raw": 625,
+        "kept": 355,
+        "pages": 14,
+        "raw": 651,
         "status": "ok"
       },
       "HM": {
         "error": "",
-        "kept": 42,
+        "kept": 330,
         "pages": 1,
-        "raw": 325,
+        "raw": 583,
         "status": "ok"
       },
       "PL": {
         "error": "",
-        "kept": 107,
-        "pages": 16,
-        "raw": 320,
+        "kept": 105,
+        "pages": 18,
+        "raw": 352,
         "status": "ok"
       },
       "SF": {
         "error": "",
-        "kept": 13,
-        "pages": 9,
-        "raw": 198,
+        "kept": 8,
+        "pages": 8,
+        "raw": 174,
         "status": "ok"
       }
     },
-    "prev_rows_kept": 448,
-    "rows_carried": 4,
-    "rows_kept": 512,
-    "rows_raw": 1468
+    "prev_rows_kept": 512,
+    "rows_carried": 6,
+    "rows_kept": 798,
+    "rows_raw": 1758
   },
   "outcome": "landed",
   "per_landing": {
     "FL": {
       "error": "",
-      "kept": 350,
-      "pages": 13,
-      "raw": 625,
+      "kept": 355,
+      "pages": 14,
+      "raw": 651,
       "status": "ok"
     },
     "HM": {
       "error": "",
-      "kept": 42,
+      "kept": 330,
       "pages": 1,
-      "raw": 325,
+      "raw": 583,
       "status": "ok"
     },
     "PL": {
       "error": "",
-      "kept": 107,
-      "pages": 16,
-      "raw": 320,
+      "kept": 105,
+      "pages": 18,
+      "raw": 352,
       "status": "ok"
     },
     "SF": {
       "error": "",
-      "kept": 13,
-      "pages": 9,
-      "raw": 198,
+      "kept": 8,
+      "pages": 8,
+      "raw": 174,
       "status": "ok"
     }
   },
-  "prev_rows_kept": 448,
-  "rows_carried": 4,
-  "rows_kept": 512,
-  "rows_raw": 1468,
-  "ts": "2026-11-29T07:22:21-08:00"
+  "prev_rows_kept": 512,
+  "rows_carried": 6,
+  "rows_kept": 798,
+  "rows_raw": 1758,
+  "ts": "2026-12-06T07:22:24-08:00"
 }
