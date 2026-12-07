@@ -429,8 +429,8 @@ trip 4.5.
 | Cedros | 151 rows parsed across 3 season pages, 101 kept (2026 all returned), 0 unresolved |
 | `BAJA` block | 133 rows, Dec 2026 → Nov 2028 |
 | Cedros capacity | 24, `capObserved` |
-| Python suite | 71 tests pass (24 new) |
-| jsdom suite | 7,061 assertions pass |
+| Python suite | 73 tests pass (26 new) |
+| jsdom suite | 7,064 assertions pass |
 | `check_rates.py` | no change |
 | `repo-check.py` | 0 FAIL, 0 WARN |
 
@@ -439,7 +439,27 @@ fields and silently truncated the 11-field Baja rows, so `read_baja_rows` return
 `'ed'`-flag carry-forward could not work. It now takes a `width`, defaulting to 8 so every existing
 caller is untouched.
 
-Verification note: gate 4 (open the page over `file://` and eyeball all four tabs) was run headlessly
-through jsdom rather than in a browser — both browser paths were unavailable in the build session.
-All four tabs render, all three stamps show their snapshot date and none is amber; the Baja cards,
-filters, badges and capacity-basis note were read out of the rendered DOM.
+Gate 4 — run for real on 2026-12-07, in the in-app browser over `file://`, after the build session
+could only manage jsdom. Nothing the headless pass claimed turned out to be wrong, and nothing new
+broke, but three things are only visible in a browser and are recorded here:
+
+- **All four tabs render in order** — Trip Finder, Baja Trips, Processing Planner, Processing
+  Calculator — Trip Finder opens on load, and exactly one button carries `.active` while exactly
+  one pane is displayed. Zero console errors across every tab and every month.
+- **All 133 Baja rows render across all 20 months**, no empty month: 53 `avail-high`, 15
+  `avail-low`, 53 `avail-waitlist`, 12 `avail-charter`. Both outfit kinds show their badge (`BOAT`
+  / `LODGE`), charter rows correctly show a dead "Charter/Private — Contact Outfit" bar instead of
+  a booking link, and every Cedros card carries the `~24 anglers (derived)` chip, so the capacity
+  basis travels with the row rather than sitting only in the note under the grid.
+- **The filters and the isolation hold in the live DOM**, not just in the source scan. May 2027:
+  10 trips = 4 open + 4 wait list + 2 charter, and 0 Baja Star + 9 Cedros = 9 in July 2027; reset
+  restores all three selects and the full set. The Processing Planner's rendered text contains no
+  "Baja Star", "Cedros" or "Toro".
+- **The calculator still agrees with the rate check.** 100 lb of yellowtail quotes $195.00 at
+  Fisherman's and $190.00 at Five Star — 100 × the `big` cash rates (1.95 / 1.90) that
+  `check_rates.py` verified against both live pages the same day.
+
+One cosmetic gap, no fix made: no row in today's data has `avail === 'call'`, so the navy
+"Call for availability" badge and its legend swatch are present but unexercised. The code path is
+correct and waiting for Baja Star to print `CALL` again; the legend simply advertises a state the
+current 133 rows do not contain.
