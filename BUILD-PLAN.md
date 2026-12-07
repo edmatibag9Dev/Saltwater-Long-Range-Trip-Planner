@@ -359,7 +359,10 @@ The outfits:
   trips. Rather than guess open or full, that is spots code `-3`, a navy "Call for availability"
   badge and a "Call to Check" link. On the first snapshot every `CALL` row was also a private
   charter, so the private-charter rule takes precedence and `-3` is unused — kept because an open
-  charter can carry it.
+  charter can carry it. Confirmed by Ed on 2026-12-07 after the browser pass showed the legend
+  advertising a state no current row has: the swatch stays. Do not "tidy" it away — a legend that
+  is complete is worth more than one that matches today's 133 rows, and the next scrape can
+  reintroduce a `CALL` row without a code change.
 
 ## 12.3 Data sources
 
@@ -459,7 +462,7 @@ broke, but three things are only visible in a browser and are recorded here:
   Fisherman's and $190.00 at Five Star — 100 × the `big` cash rates (1.95 / 1.90) that
   `check_rates.py` verified against both live pages the same day.
 
-One cosmetic gap, no fix made: no row in today's data has `avail === 'call'`, so the navy
-"Call for availability" badge and its legend swatch are present but unexercised. The code path is
-correct and waiting for Baja Star to print `CALL` again; the legend simply advertises a state the
-current 133 rows do not contain.
+One cosmetic gap, left as it is on Ed's call: no row in today's data has `avail === 'call'`, so the
+navy "Call for availability" badge and its legend swatch are present but unexercised. The code path
+is correct and waiting for Baja Star to print `CALL` again; the legend advertises a state the
+current 133 rows do not contain, and keeping it that way is deliberate — see D18.
