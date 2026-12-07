@@ -139,6 +139,14 @@ body { font-family: 'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-ser
 .stamp { margin-top:2px; }
 .stamp-warn { color:var(--amber) !important; font-weight:600; }
 
+/* ═══ Baja Trips ═══ */
+.ob-badge { display:inline-block; font-size:0.62rem; font-weight:700; padding:1px 6px; border-radius:8px; margin-left:6px; background:var(--navy-tint); color:var(--navy); border:1px solid rgba(43,76,126,0.3); vertical-align:middle; font-family:var(--mono); }
+.ob-badge.ob-lodge { background:var(--brand-tint); color:var(--brand); border-color:rgba(44,122,107,0.35); }
+.badge-navy { background:var(--navy-tint); color:var(--navy); border:1px solid rgba(43,76,126,0.3); }
+.dot-navy { background:var(--navy); }
+.trip-card.avail-call { border-left-color:var(--navy); }
+.assume-note { font-size:0.7rem; color:var(--faint); font-style:italic; margin-top:6px; }
+
 /* ═══ Processing Calculator ═══ */
 .calc-wrap { display:grid; grid-template-columns: 360px 1fr; gap:22px; align-items:start; }
 @media (max-width:880px){ .calc-wrap { grid-template-columns:1fr; } }
@@ -217,12 +225,14 @@ table.matrix tr:last-child th, table.matrix tr:last-child td { border-bottom:non
     <h1>Saltwater Trip Planner — 2026/27</h1>
     <p id="lr-stamp" class="stamp"></p>
     <p id="multi-stamp" class="stamp"></p>
+    <p id="baja-stamp" class="stamp"></p>
   </div>
 </div>
 
 <div class="tabs">
   <div class="tab active" onclick="switchTab('finder',this)">🚢 Trip Finder</div>
   <div class="tab" onclick="switchTab('planner',this)">🐟 Processing Planner</div>
+  <div class="tab" onclick="switchTab('baja',this)">🇲🇽 Baja Trips</div>
   <div class="tab" onclick="switchTab('calc',this)">💲 Processing Calculator</div>
 </div>
 
@@ -294,6 +304,59 @@ table.matrix tr:last-child th, table.matrix tr:last-child td { border-bottom:non
   <div class="month-selector" id="planner-months"></div>
   <div class="month-header" id="planner-header">Loading...</div>
   <div id="planner-container"></div>
+</div>
+</div>
+
+<!-- BAJA TRIPS -->
+<div id="tab-baja" class="tab-content">
+<div class="content">
+
+  <div class="info-box">
+    <strong>🇲🇽 How to use:</strong> Trips from two Baja California outfits, for planning your own party — same filters as Trip Finder. Availability is a snapshot from the last data pull; always click <em>Book Now</em> to confirm. These outfits do <strong>not</strong> unload in San Diego and never appear in the Processing Planner: Baja Star fillets and vacuum-seals onboard (50&nbsp;lb per person included), and Cedros is a lodge on Isla de Cedros. Trips that have already returned are dropped.
+  </div>
+
+  <div class="month-selector" id="baja-months"></div>
+
+  <div class="summary-bar">
+    <div class="stat-box"><div class="stat-num" id="b-total">0</div><div class="stat-label">Trips</div></div>
+    <div class="stat-box"><div class="stat-num" id="b-open">0</div><div class="stat-label">Open Spots</div></div>
+    <div class="stat-box"><div class="stat-num" id="b-waitlist">0</div><div class="stat-label">Wait List</div></div>
+    <div class="stat-box"><div class="stat-num" id="b-charter">0</div><div class="stat-label">Charter/Private</div></div>
+  </div>
+
+  <div class="filter-bar">
+    <label>Filter:</label>
+    <select id="b-avail" onchange="renderBaja()">
+      <option value="all">All Availability</option>
+      <option value="open">Open Spots</option>
+      <option value="waitlist">Wait List</option>
+      <option value="charter">Charter/Private</option>
+      <option value="call">Call for Availability</option>
+    </select>
+    <select id="b-outfit" onchange="renderBaja()">
+      <option value="all">All Outfits</option>
+    </select>
+    <select id="b-days" onchange="renderBaja()">
+      <option value="all">All Lengths</option>
+      <option value="short">≤3 Days</option>
+      <option value="medium">3.5–4 Days</option>
+      <option value="long">4.5+ Days</option>
+    </select>
+    <button class="filter-btn" onclick="resetBajaFilters()">Reset</button>
+  </div>
+
+  <div class="legend">
+    <span style="font-size:0.78rem;color:#64748b;font-weight:600;">Availability:</span>
+    <div class="legend-item"><div class="dot dot-green"></div> 4+ spots</div>
+    <div class="legend-item"><div class="dot dot-yellow"></div> 1–3 spots</div>
+    <div class="legend-item"><div class="dot dot-red"></div> Wait list</div>
+    <div class="legend-item"><div class="dot dot-gray"></div> Charter/Private</div>
+    <div class="legend-item"><div class="dot dot-navy"></div> Call for availability</div>
+    <div class="legend-item"><div class="dot dot-amber"></div> Your trip</div>
+  </div>
+
+  <div id="baja-container"></div>
+  <p class="assume-note" id="baja-assume"></p>
 </div>
 </div>
 
@@ -2154,6 +2217,175 @@ const MULTI = [
 // ══ MULTI-DAY DATA END ══
 
 // ════════════════════════════════════════════════════
+// BAJA OUTFIT DEFINITIONS
+// Hand-maintained, like BOATS. outfitIdx in the BAJA block indexes this array, and
+// tests/test_refresh_multiday.py asserts it stays in the same order as the refresh
+// script's BAJA_SOURCES. Baja trips never unload in San Diego, so nothing from the
+// BAJA block reaches the Processing Planner.
+// ════════════════════════════════════════════════════
+const OUTFITS = [
+  { name:'Baja Star',      kind:'boat',  base:'Ensenada · Puerto Escondido · Loreto · La Paz',
+    book:'https://bajastar.fishingreservations.com/sales/',
+    site:'https://bajastarsportfishing.com' },
+  { name:'Cedros w/ Toro', kind:'lodge', base:'Isla de Cedros',
+    book:'https://cedrossportfishingwithtoro.com/shop/',
+    site:'https://cedrossportfishingwithtoro.com' },
+];
+
+// ══ BAJA DATA START (auto-generated by refresh_multiday.py — do not hand-edit) ══
+const BAJA_AS_OF = '2026-12-07';
+const BAJA_SOURCES = [{"label":"Baja Star","as_of":"2026-12-07","status":"ok"},{"label":"Cedros w/ Toro","as_of":"2026-12-07","status":"ok"}];
+// outfitIdx indexes the OUTFITS array above, which stays hand-maintained — it
+// only changes when an outfit is added. tests/test_refresh_multiday.py asserts
+// that OUTFITS and refresh_multiday.py's BAJA_SOURCES stay in the same order.
+// Baja trips never unload in San Diego, so no row here reaches the Processing
+// Planner — this block feeds the Baja Trips tab only.
+// Format: [outfitIdx, name, dep(YYYY-MM-DD), deptime, ret(YYYY-MM-DD), rettime,
+//          days, capacity, spots, price, flags]
+// deptime/rettime are '' when the outfit does not post a clock time (Cedros).
+// spots: -3=call for availability, -2=in progress, -1=charter/private,
+//        0=full/wait list, 1+=spots open
+// flags: array of strings: 'ed' (Ed's trip), 'private' (closed charter),
+//        'capObserved' (capacity derived from the outfit's own spots-left
+//        figures, not printed as a total), 'capAssumed' (fallback floor)
+const BAJA = [
+[0,'BIG FISH HUNT OPEN CHARTER','2026-12-11','11:00 AM','2026-12-17','6:00 AM',5.5,12,5,'$3,750',[]],
+[0,'CALSTAR CHARTER','2027-01-07','6:00 PM','2027-01-12','7:00 AM',4.5,12,-1,'—',['private']],
+[0,'LARRY BROWN PRIVATE CHARTER ROUNDTRIP CABO','2027-01-13','6:00 AM','2027-01-19','6:00 PM',5.5,10,-1,'$4,000',['private']],
+[0,'JOSHUA & PATRICK\'S CHARTER ROUNDTRIP CABO','2027-01-21','6:00 PM','2027-01-27','6:00 AM',5.5,11,-1,'$3,240',['private']],
+[0,'ROUNTRIP LORETO OPEN CHARTER','2027-01-31','6:00 PM','2027-02-04','6:00 AM',3.5,12,12,'$2,160',[]],
+[0,'ROUNDTRIP LORETO OPEN CHARTER','2027-02-07','6:00 PM','2027-02-10','6:00 AM',2.5,12,12,'$1,620',[]],
+[0,'EXTENDED ROUNDTRIP LORETO OPEN CHARTER','2027-02-13','6:00 AM','2027-02-19','6:00 PM',5.5,12,12,'$3,240',[]],
+[0,'ROUNDTRIP LORETO OPEN CHARTER','2027-02-22','6:00 AM','2027-02-26','6:00 PM',3.5,12,12,'$2,160',[]],
+[0,'ROUNDTRIP LORETO OPEN CHARTER','2027-03-01','6:00 PM','2027-03-04','6:00 AM',2.5,12,12,'$1,620',[]],
+[0,'EXTENDED ROUNDTRIP LORETO OPEN CHARTER','2027-03-07','6:00 PM','2027-03-13','6:00 AM',5.5,12,12,'$3,240',[]],
+[0,'ANDREW HAMPTON CHARTER','2027-03-18','6:00 PM','2027-03-22','6:00 AM',3.5,12,-1,'$2,160',['private']],
+[0,'BIG TAIL PRIVATE CHARTER','2027-03-24','6:00 PM','2027-03-27','6:00 AM',2.5,12,-1,'$1,620',['private']],
+[0,'ROUNTRIP LORETO OPEN CHARTER','2027-03-29','6:00 PM','2027-04-02','6:00 AM',3.5,12,12,'$2,160',[]],
+[0,'ROUNTRIP LORETO OPEN CHARTER','2027-04-05','6:00 PM','2027-04-08','6:00 AM',2.5,12,12,'$1,620',[]],
+[0,'EXTENDED ROUNDTRIP LORETO OPEN CHARTER','2027-04-11','6:00 PM','2027-04-17','6:00 AM',5.5,12,12,'$3,240',[]],
+[0,'ROUNDTRIP LORETO OPEN CHARTER','2027-04-20','6:00 PM','2027-04-24','6:00 AM',3.5,12,12,'$2,160',[]],
+[0,'ROUNDTRIP LORETO OPEN CHARTER','2027-04-27','6:00 PM','2027-04-30','6:00 AM',2.5,12,12,'$1,620',[]],
+[0,'EXTENDED ROUNDTRIP LORETO OPEN CHARTER','2027-05-03','6:00 PM','2027-05-09','6:00 AM',5.5,12,12,'$3,240',[]],
+[0,'IZORLINE CHARTER','2027-05-12','6:00 PM','2027-05-16','6:00 AM',3.5,12,-1,'$2,160',['private']],
+[1,'4-Day Trip (3.5 days fishing)','2027-05-13','','2027-05-16','',4,24,1,'$3,350',['capObserved']],
+[1,'5-Day Trip (4.5 days fishing)','2027-05-16','','2027-05-20','',5,24,2,'$3,600',['capObserved']],
+[0,'ROUNTRIP LORETO','2027-05-18','6:00 PM','2027-05-22','7:00 AM',3.5,12,5,'$2,160',[]],
+[1,'4-Day Trip (3.5 days fishing)','2027-05-20','','2027-05-23','',4,24,0,'$3,350',['capObserved']],
+[1,'5-Day Trip (4.5 days fishing)','2027-05-23','','2027-05-27','',5,24,0,'$3,600',['capObserved']],
+[0,'FAST EDDIE CHARTER','2027-05-27','6:00 PM','2027-06-02','7:00 AM',5.5,12,-1,'$3,240',['private']],
+[1,'4-Day Trip (3.5 days fishing)','2027-05-27','','2027-05-30','',4,24,0,'$3,350',['capObserved']],
+[1,'5-Day Trip (4.5 days fishing)','2027-05-30','','2027-06-03','',5,24,0,'$3,600',['capObserved']],
+[1,'4-Day Trip (3.5 days fishing)','2027-06-03','','2027-06-06','',4,24,0,'$3,350',['capObserved']],
+[0,'ROUNDTRIP LORETO OPEN CHARTER','2027-06-05','6:00 PM','2027-06-09','6:00 AM',3.5,12,12,'$2,160',[]],
+[1,'5-Day Trip (4.5 days fishing)','2027-06-06','','2027-06-10','',5,24,0,'$3,600',['capObserved']],
+[1,'4-Day Trip (3.5 days fishing)','2027-06-10','','2027-06-13','',4,24,0,'$3,350',['capObserved']],
+[0,'ROUNDTRIP LORETO OPEN CHARTER','2027-06-11','6:00 PM','2027-06-14','6:00 AM',2.5,12,12,'$1,620',[]],
+[1,'5-Day Trip (4.5 days fishing)','2027-06-13','','2027-06-17','',5,24,0,'$3,600',['capObserved']],
+[1,'4-Day Trip (3.5 days fishing)','2027-06-17','','2027-06-20','',4,24,0,'$3,350',['capObserved']],
+[1,'5-Day Trip (4.5 days fishing)','2027-06-20','','2027-06-24','',5,24,1,'$3,600',['capObserved']],
+[1,'4-Day Trip (3.5 days fishing)','2027-06-24','','2027-06-27','',4,24,0,'$3,350',['capObserved']],
+[1,'5-Day Trip (4.5 days fishing)','2027-06-27','','2027-07-01','',5,24,0,'$3,600',['capObserved']],
+[1,'4-Day Trip (3.5 days fishing)','2027-07-01','','2027-07-04','',4,24,0,'$3,350',['capObserved']],
+[1,'5-Day Trip (4.5 days fishing)','2027-07-04','','2027-07-08','',5,24,0,'$3,600',['capObserved']],
+[1,'4-Day Trip (3.5 days fishing)','2027-07-08','','2027-07-11','',4,24,0,'$3,350',['capObserved']],
+[1,'5-Day Trip (4.5 days fishing)','2027-07-11','','2027-07-15','',5,24,0,'$3,600',['capObserved']],
+[1,'4-Day Trip (3.5 days fishing)','2027-07-15','','2027-07-18','',4,24,0,'$3,350',['capObserved']],
+[1,'5-Day Trip (4.5 days fishing)','2027-07-18','','2027-07-22','',5,24,0,'$3,600',['capObserved']],
+[1,'4-Day Trip (3.5 days fishing)','2027-07-22','','2027-07-25','',4,24,0,'$3,350',['capObserved']],
+[1,'5-Day Trip (4.5 days fishing)','2027-07-25','','2027-07-29','',5,24,0,'$3,600',['capObserved']],
+[1,'4-Day Trip (3.5 days fishing)','2027-07-29','','2027-08-01','',4,24,0,'$3,350',['capObserved']],
+[1,'5-Day Trip (4.5 days fishing)','2027-08-01','','2027-08-05','',5,24,0,'$3,600',['capObserved']],
+[1,'4-Day Trip (3.5 days fishing)','2027-08-05','','2027-08-08','',4,24,0,'$3,350',['capObserved']],
+[1,'5-Day Trip (4.5 days fishing)','2027-08-08','','2027-08-12','',5,24,0,'$3,600',['capObserved']],
+[1,'4-Day Trip (3.5 days fishing)','2027-08-12','','2027-08-15','',4,24,3,'$3,350',['capObserved']],
+[1,'5-Day Trip (4.5 days fishing)','2027-08-15','','2027-08-19','',5,24,0,'$3,600',['capObserved']],
+[1,'4-Day Trip (3.5 days fishing)','2027-08-19','','2027-08-22','',4,24,1,'$3,350',['capObserved']],
+[0,'ISLAND FISHING TACKLE CHARTER','2027-08-22','6:00 PM','2027-08-28','6:00 AM',5.5,12,-1,'—',['private']],
+[1,'5-Day Trip (4.5 days fishing)','2027-08-22','','2027-08-26','',5,24,0,'$3,600',['capObserved']],
+[1,'4-Day Trip (3.5 days fishing)','2027-08-26','','2027-08-29','',4,24,0,'$3,350',['capObserved']],
+[1,'5-Day Trip (4.5 days fishing)','2027-08-29','','2027-09-02','',5,24,0,'$3,600',['capObserved']],
+[1,'4-Day Trip (3.5 days fishing)','2027-09-02','','2027-09-05','',4,24,0,'$3,350',['capObserved']],
+[1,'5-Day Trip (4.5 days fishing)','2027-09-05','','2027-09-09','',5,24,0,'$3,600',['capObserved']],
+[1,'4-Day Trip (3.5 days fishing)','2027-09-09','','2027-09-12','',4,24,1,'$3,350',['capObserved']],
+[1,'5-Day Trip (4.5 days fishing)','2027-09-12','','2027-09-16','',5,24,0,'$3,600',['capObserved']],
+[1,'4-Day Trip (3.5 days fishing)','2027-09-16','','2027-09-19','',4,24,0,'$3,350',['capObserved']],
+[1,'5-Day Trip (4.5 days fishing)','2027-09-19','','2027-09-23','',5,24,0,'$3,600',['capObserved']],
+[1,'4-Day Trip (3.5 days fishing)','2027-09-23','','2027-09-26','',4,24,0,'$3,350',['capObserved']],
+[1,'5-Day Trip (4.5 days fishing)','2027-09-26','','2027-09-30','',5,24,1,'$3,600',['capObserved']],
+[1,'4-Day Trip (3.5 days fishing)','2027-09-30','','2027-10-03','',4,24,0,'$3,350',['capObserved']],
+[0,'MAG BAY/KELP PATTY KILLERS CHARTER','2027-10-01','6:00 PM','2027-10-04','6:00 AM',3.5,12,-1,'$2,160',['private']],
+[1,'5-Day Trip (4.5 days fishing)','2027-10-03','','2027-10-07','',5,24,2,'$3,600',['capObserved']],
+[1,'4-Day Trip (3.5 days fishing)','2027-10-07','','2027-10-10','',4,24,1,'$3,350',['capObserved']],
+[1,'5-Day Trip (4.5 days fishing)','2027-10-10','','2027-10-14','',5,24,0,'$3,600',['capObserved']],
+[0,'ROUND TRIP MAG BAY OPEN CHARTER','2027-10-11','6:00 PM','2027-10-15','6:00 AM',3.5,12,12,'$2,160',[]],
+[1,'4-Day Trip (3.5 days fishing)','2027-10-14','','2027-10-17','',4,24,1,'$3,350',['capObserved']],
+[1,'5-Day Trip (4.5 days fishing)','2027-10-17','','2027-10-21','',5,24,0,'$3,600',['capObserved']],
+[0,'ROUND TRIP MAG BAY OPEN CHARTER','2027-10-18','6:00 PM','2027-10-22','6:00 AM',3.5,12,12,'$2,160',[]],
+[1,'4-Day Trip (3.5 days fishing)','2027-10-21','','2027-10-24','',4,24,0,'$3,350',['capObserved']],
+[0,'ROUND TRIP MAG BAY OPEN CHARTER','2027-10-24','6:00 PM','2027-10-28','6:00 AM',3.5,12,10,'$2,160',[]],
+[1,'5-Day Trip (4.5 days fishing)','2027-10-24','','2027-10-28','',5,24,0,'$3,600',['capObserved']],
+[1,'4-Day Trip (3.5 days fishing)','2027-10-28','','2027-10-31','',4,24,0,'$3,350',['capObserved']],
+[0,'SUNDANCE KIDS CHARTER','2027-10-29','6:00 PM','2027-11-04','6:00 AM',5.5,12,-1,'$3,240',['private']],
+[1,'5-Day Trip (4.5 days fishing)','2027-10-31','','2027-11-04','',5,24,0,'$3,600',['capObserved']],
+[1,'4-Day Trip (3.5 days fishing)','2027-11-04','','2027-11-07','',4,24,8,'$3,350',['capObserved']],
+[0,'LA FAMILIA PRIVATE CHARTER','2027-11-06','6:00 PM','2027-11-10','6:00 AM',3.5,12,-1,'$2,160',['private']],
+[0,'ISLAND FISHING TACKLE CHARTER','2027-11-14','6:00 PM','2027-11-20','6:00 AM',5.5,12,-1,'—',['private']],
+[0,'ROUND TRIP CABO OPEN CHARTER','2027-12-01','6:00 PM','2027-12-07','6:00 AM',5.5,12,12,'$3,240',[]],
+[1,'5-Day Trip (4.5 days fishing)','2028-05-14','','2028-05-18','',5,24,22,'$3,600',['capObserved']],
+[1,'4-Day Trip (3.5 days fishing)','2028-05-18','','2028-05-21','',4,24,22,'$3,350',['capObserved']],
+[1,'5-Day Trip (4.5 days fishing)','2028-05-21','','2028-05-25','',5,24,5,'$3,600',['capObserved']],
+[1,'4-Day Trip (3.5 days fishing)','2028-05-25','','2028-05-28','',4,24,12,'$3,350',['capObserved']],
+[1,'5-Day Trip (4.5 days fishing)','2028-05-28','','2028-06-01','',5,24,0,'$3,600',['capObserved']],
+[1,'4-Day Trip (3.5 days fishing)','2028-06-01','','2028-06-04','',4,24,12,'$3,350',['capObserved']],
+[1,'5-Day Trip (4.5 days fishing)','2028-06-04','','2028-06-08','',5,24,0,'$3,600',['capObserved']],
+[1,'4-Day Trip (3.5 days fishing)','2028-06-08','','2028-06-11','',4,24,3,'$3,350',['capObserved']],
+[1,'5-Day Trip (4.5 days fishing)','2028-06-11','','2028-06-15','',5,24,6,'$3,600',['capObserved']],
+[1,'4-Day Trip (3.5 days fishing)','2028-06-15','','2028-06-18','',4,24,13,'$3,350',['capObserved']],
+[1,'5-Day Trip (4.5 days fishing)','2028-06-18','','2028-06-22','',5,24,2,'$3,600',['capObserved']],
+[1,'4-Day Trip (3.5 days fishing)','2028-06-22','','2028-06-25','',4,24,0,'$3,350',['capObserved']],
+[1,'5-Day Trip (4.5 days fishing)','2028-06-25','','2028-06-29','',5,24,0,'$3,600',['capObserved']],
+[1,'4-Day Trip (3.5 days fishing)','2028-06-29','','2028-07-02','',4,24,12,'$3,350',['capObserved']],
+[1,'5-Day Trip (4.5 days fishing)','2028-07-02','','2028-07-06','',5,24,0,'$3,600',['capObserved']],
+[1,'4-Day Trip (3.5 days fishing)','2028-07-06','','2028-07-09','',4,24,24,'$3,350',['capObserved']],
+[1,'5-Day Trip (4.5 days fishing)','2028-07-09','','2028-07-13','',5,24,0,'$3,600',['capObserved']],
+[1,'4-Day Trip (3.5 days fishing)','2028-07-13','','2028-07-16','',4,24,12,'$3,350',['capObserved']],
+[1,'5-Day Trip (4.5 days fishing)','2028-07-16','','2028-07-20','',5,24,0,'$3,600',['capObserved']],
+[1,'4-Day Trip (3.5 days fishing)','2028-07-20','','2028-07-23','',4,24,3,'$3,350',['capObserved']],
+[1,'5-Day Trip (4.5 days fishing)','2028-07-23','','2028-07-27','',5,24,0,'$3,600',['capObserved']],
+[1,'4-Day Trip (3.5 days fishing)','2028-07-27','','2028-07-30','',4,24,24,'$3,350',['capObserved']],
+[1,'5-Day Trip (4.5 days fishing)','2028-07-30','','2028-08-03','',5,24,2,'$3,600',['capObserved']],
+[1,'4-Day Trip (3.5 days fishing)','2028-08-03','','2028-08-06','',4,24,24,'$3,350',['capObserved']],
+[1,'5-Day Trip (4.5 days fishing)','2028-08-06','','2028-08-10','',5,24,1,'$3,600',['capObserved']],
+[1,'4-Day Trip (3.5 days fishing)','2028-08-10','','2028-08-13','',4,24,22,'$3,350',['capObserved']],
+[1,'5-Day Trip (4.5 days fishing)','2028-08-13','','2028-08-17','',5,24,7,'$3,600',['capObserved']],
+[1,'4-Day Trip (3.5 days fishing)','2028-08-17','','2028-08-20','',4,24,0,'$3,350',['capObserved']],
+[1,'5-Day Trip (4.5 days fishing)','2028-08-20','','2028-08-24','',5,24,0,'$3,600',['capObserved']],
+[1,'4-Day Trip (3.5 days fishing)','2028-08-24','','2028-08-27','',4,24,24,'$3,350',['capObserved']],
+[1,'5-Day Trip (4.5 days fishing)','2028-08-27','','2028-08-31','',5,24,0,'$3,600',['capObserved']],
+[1,'4-Day Trip (3.5 days fishing)','2028-08-31','','2028-09-03','',4,24,24,'$3,350',['capObserved']],
+[1,'5-Day Trip (4.5 days fishing)','2028-09-03','','2028-09-07','',5,24,12,'$3,600',['capObserved']],
+[1,'4-Day Trip (3.5 days fishing)','2028-09-07','','2028-09-10','',4,24,24,'$3,350',['capObserved']],
+[1,'5-Day Trip (4.5 days fishing)','2028-09-10','','2028-09-14','',5,24,12,'$3,600',['capObserved']],
+[1,'4-Day Trip (3.5 days fishing)','2028-09-14','','2028-09-17','',4,24,24,'$3,350',['capObserved']],
+[1,'5-Day Trip (4.5 days fishing)','2028-09-17','','2028-09-21','',5,24,0,'$3,600',['capObserved']],
+[1,'4-Day Trip (3.5 days fishing)','2028-09-21','','2028-09-24','',4,24,24,'$3,350',['capObserved']],
+[1,'5-Day Trip (4.5 days fishing)','2028-09-24','','2028-09-28','',5,24,24,'$3,600',['capObserved']],
+[1,'4-Day Trip (3.5 days fishing)','2028-09-28','','2028-10-01','',4,24,24,'$3,350',['capObserved']],
+[1,'5-Day Trip (4.5 days fishing)','2028-10-01','','2028-10-05','',5,24,11,'$3,600',['capObserved']],
+[1,'4-Day Trip (3.5 days fishing)','2028-10-05','','2028-10-08','',4,24,24,'$3,350',['capObserved']],
+[1,'5-Day Trip (4.5 days fishing)','2028-10-08','','2028-10-12','',5,24,24,'$3,600',['capObserved']],
+[1,'4-Day Trip (3.5 days fishing)','2028-10-12','','2028-10-15','',4,24,24,'$3,350',['capObserved']],
+[1,'5-Day Trip (4.5 days fishing)','2028-10-15','','2028-10-19','',5,24,16,'$3,600',['capObserved']],
+[1,'4-Day Trip (3.5 days fishing)','2028-10-19','','2028-10-22','',4,24,22,'$3,350',['capObserved']],
+[1,'5-Day Trip (4.5 days fishing)','2028-10-22','','2028-10-26','',5,24,0,'$3,600',['capObserved']],
+[1,'4-Day Trip (3.5 days fishing)','2028-10-26','','2028-10-29','',4,24,24,'$3,350',['capObserved']],
+[1,'5-Day Trip (4.5 days fishing)','2028-10-29','','2028-11-02','',5,24,20,'$3,600',['capObserved']],
+[1,'4-Day Trip (3.5 days fishing)','2028-11-02','','2028-11-05','',4,24,22,'$3,350',['capObserved']],
+];
+// ══ BAJA DATA END ══
+
+// ════════════════════════════════════════════════════
 // BUILD TRIP OBJECTS
 // ════════════════════════════════════════════════════
 function parseDate(s) { return new Date(s + 'T12:00:00'); }
@@ -2200,6 +2432,30 @@ const multi = MULTI.map(r => {
   return t.days >= 1.5 && mins !== null && mins >= 5*60 && mins <= 10*60 && !LR_NAMES.has(t.boat.toLowerCase());
 });
 
+// Baja outfits (Baja Trips tab ONLY — never the Processing Planner). Rows come from the
+// BAJA block; deptime/rettime are '' for an outfit that posts no clock time (Cedros).
+const baja = BAJA.map(r => {
+  const [oi, name, dep, deptime, ret, rettime, days, cap, spots, price, flags] = r;
+  const o = OUTFITS[oi] || { name:'?', kind:'boat', base:'', book:'#', site:'#' };
+  const deptDate = parseDate(dep);
+  const retDate  = ret ? parseDate(ret) : addDays(deptDate, days);
+  const isEd     = (flags || []).includes('ed');
+  let avail;
+  if (spots === -3)      avail = 'call';
+  else if (spots === -2) avail = 'ip';
+  else if (spots === -1) avail = 'charter';
+  else if (spots === 0)  avail = 'waitlist';
+  else if (spots <= 3)   avail = 'low';
+  else                   avail = 'open';
+  if (isEd) avail = 'ed';
+  return { oi, outfit:o.name, kind:o.kind, base:o.base, url:o.book, name, deptDate, deptime,
+           retDate, rettime, days, cap, spots, avail, price, isEd,
+           isPrivate:(flags || []).includes('private'),
+           capObserved:(flags || []).includes('capObserved'),
+           capAssumed:(flags || []).includes('capAssumed'),
+           deptYm: ymKey(deptDate) };
+});
+
 const finderMonths  = [...new Set(trips.map(t => t.deptYm))].sort();
 const plannerMonths = [...new Set(trips.map(t => t.retYm).concat(multi.map(t => t.retYm)))].sort();
 // Open on the month you are actually in: the first month at or after today that has rows,
@@ -2208,6 +2464,8 @@ const plannerMonths = [...new Set(trips.map(t => t.retYm).concat(multi.map(t => 
 // a July 2026 snapshot. Now that the refresh runs weekly they would drift a month further
 // out of date every month, so neither may be a literal date.
 const firstMonthFromNow = ms => ms.find(m => m >= ymKey(new Date())) || ms[ms.length - 1];
+const bajaMonths = [...new Set(baja.map(t => t.deptYm))].sort();
+let currentBajaMo    = firstMonthFromNow(bajaMonths);
 let currentFinderMo  = firstMonthFromNow(finderMonths);
 let currentPlannerMo = firstMonthFromNow(plannerMonths);
 
@@ -2329,6 +2587,114 @@ function resetFilters() {
 function buildBoatFilter() {
   const sel = document.getElementById('f-boat');
   BOATS.forEach(b => { const o = document.createElement('option'); o.value=b.name; o.textContent=b.name; sel.appendChild(o); });
+}
+
+// ════════════════════════════════════════════════════
+// BAJA TRIPS
+// Same filtering design as Trip Finder (Ed, 2026-12-07): browse by month, filter by
+// availability / outfit / trip length. No calculation — it answers one question, what is
+// open for a party and at what price.
+// ════════════════════════════════════════════════════
+function bajaAvailClass(t) {
+  if (t.avail==='ed') return 'avail-ed';
+  if (t.avail==='call') return 'avail-call';
+  if (t.avail==='charter') return 'avail-charter';
+  if (t.avail==='waitlist'||t.avail==='ip') return 'avail-waitlist';
+  if (t.avail==='low') return 'avail-low';
+  return 'avail-high';
+}
+function bajaBadge(t) {
+  if (t.avail==='ed') return '<span class="avail-badge badge-amber">📍 YOUR TRIP — '+(t.spots>=1?t.spots+' spot'+(t.spots===1?'':'s'):'booked')+'</span>';
+  if (t.avail==='call') return '<span class="avail-badge badge-navy">☎️ Call for availability</span>';
+  if (t.avail==='charter') return '<span class="avail-badge badge-gray">'+(t.isPrivate?'Private Charter':'Charter/Private')+'</span>';
+  if (t.avail==='ip') return '<span class="avail-badge badge-gray">In Progress</span>';
+  if (t.avail==='waitlist') return '<span class="avail-badge badge-red">⏳ Full / Wait List</span>';
+  if (t.avail==='low') return `<span class="avail-badge badge-yellow">⚠️ ${t.spots} spot${t.spots===1?'':'s'} left</span>`;
+  return `<span class="avail-badge badge-green">✅ ${t.spots} spots open</span>`;
+}
+
+function switchBajaMonth(m) {
+  currentBajaMo = m;
+  buildMonthBtns('baja-months', bajaMonths, m, 'switchBajaMonth');
+  renderBaja();
+}
+
+function renderBaja() {
+  const avail   = document.getElementById('b-avail').value;
+  const outfitF = document.getElementById('b-outfit').value;
+  const daysF   = document.getElementById('b-days').value;
+
+  let list = baja.filter(t => t.deptYm === currentBajaMo);
+  if (avail !== 'all') {
+    if (avail === 'open')     list = list.filter(t => t.avail==='open'||t.avail==='low'||t.avail==='ed');
+    if (avail === 'waitlist') list = list.filter(t => t.avail==='waitlist');
+    if (avail === 'charter')  list = list.filter(t => t.avail==='charter'||t.avail==='ip');
+    if (avail === 'call')     list = list.filter(t => t.avail==='call');
+  }
+  if (outfitF !== 'all') list = list.filter(t => t.outfit === outfitF);
+  if (daysF !== 'all') {
+    if (daysF==='short')  list = list.filter(t => t.days <= 3);
+    if (daysF==='medium') list = list.filter(t => t.days > 3 && t.days <= 4);
+    if (daysF==='long')   list = list.filter(t => t.days > 4);
+  }
+  list.sort((a,b) => a.deptDate - b.deptDate || a.outfit.localeCompare(b.outfit));
+
+  document.getElementById('b-total').textContent    = list.length;
+  document.getElementById('b-open').textContent     = list.filter(t=>t.avail==='open'||t.avail==='low'||t.avail==='ed').length;
+  document.getElementById('b-waitlist').textContent = list.filter(t=>t.avail==='waitlist').length;
+  document.getElementById('b-charter').textContent  = list.filter(t=>t.avail==='charter'||t.avail==='ip').length;
+
+  const assume = document.getElementById('baja-assume');
+  const obs = list.find(t => t.capObserved), asm = list.find(t => t.capAssumed);
+  assume.textContent = obs
+    ? `Cedros w/ Toro never prints a trip total, only the spots still open, so the ${obs.cap}-angler figure is derived from the largest spots-left count across its own calendars — not a published capacity.`
+    : asm
+    ? `Cedros w/ Toro never prints a trip total and every published trip is sold out, so the ${asm.cap}-angler figure is an assumption, not a published capacity.`
+    : '';
+
+  if (!list.length) {
+    document.getElementById('baja-container').innerHTML = '<div class="no-trips"><p style="font-size:2rem">🇲🇽</p><p style="margin-top:8px">No Baja trips match your filters.</p></div>';
+    return;
+  }
+
+  let html = '<div class="trips-grid">';
+  list.forEach(t => {
+    const closed    = t.avail==='charter' || t.avail==='ip';
+    const bookLabel = closed ? 'Charter/Private — Contact Outfit'
+                    : t.avail==='call' ? 'Call to Check →'
+                    : t.avail==='waitlist' ? 'Join Wait List →' : 'Book Now →';
+    const icon      = t.kind === 'lodge' ? '🏝️' : '🛥️';
+    const kindTag   = t.kind === 'lodge' ? 'LODGE' : 'BOAT';
+    const depWhen   = fmtDate(t.deptDate) + (t.deptime ? ' · ' + t.deptime : '');
+    const retWhen   = fmtDateFull(t.retDate) + (t.rettime ? ' · ' + t.rettime : '');
+    html += `<div class="trip-card ${bajaAvailClass(t)}">
+      <div class="card-header"><div class="boat-name">${icon} ${t.outfit}<span class="ob-badge ob-${t.kind}">${kindTag}</span></div>${bajaBadge(t)}</div>
+      <div class="trip-name">${t.name}</div>
+      <div class="trip-meta">
+        <div><div class="meta-label">Departs</div><div class="meta-value">${depWhen}</div></div>
+        <div><div class="meta-label">Returns</div><div class="meta-value">${retWhen}</div></div>
+        <div><div class="meta-label">Duration</div><div class="meta-value">${t.days} Days</div></div>
+        <div><div class="meta-label">Price</div><div class="meta-value">${t.price}</div></div>
+      </div>
+      <span class="flag-tag" style="background:var(--navy-tint);color:var(--navy);border-color:rgba(43,76,126,0.3)">📍 ${t.base}</span>
+      ${t.capObserved ? '<span class="flag-tag">~' + t.cap + ' anglers (derived)</span>' : t.capAssumed ? '<span class="flag-tag">~' + t.cap + ' anglers (assumed)</span>' : ''}
+      <a href="${t.url}" target="_blank" class="book-btn${closed?' disabled':''}">${bookLabel}</a>
+    </div>`;
+  });
+  html += '</div>';
+  document.getElementById('baja-container').innerHTML = html;
+}
+
+function resetBajaFilters() {
+  document.getElementById('b-avail').value='all';
+  document.getElementById('b-outfit').value='all';
+  document.getElementById('b-days').value='all';
+  renderBaja();
+}
+
+function buildOutfitFilter() {
+  const sel = document.getElementById('b-outfit');
+  OUTFITS.forEach(o => { const x = document.createElement('option'); x.value=o.name; x.textContent=o.name; sel.appendChild(x); });
 }
 
 // ════════════════════════════════════════════════════
@@ -2681,10 +3047,13 @@ function switchTab(name, el) {
 // INIT
 // ════════════════════════════════════════════════════
 buildBoatFilter();
+buildOutfitFilter();
 buildMonthBtns('finder-months',  finderMonths,  currentFinderMo,  'switchFinderMonth');
 buildMonthBtns('planner-months', plannerMonths, currentPlannerMo, 'switchPlannerMonth');
+buildMonthBtns('baja-months',    bajaMonths,    currentBajaMo,    'switchBajaMonth');
 renderFinder();
 renderPlanner();
+renderBaja();
 (function fillLrStamp(){
   const el = document.getElementById('lr-stamp'); if (!el) return;
   const srcs = LR_SOURCES || [];
@@ -2705,6 +3074,18 @@ renderPlanner();
   const n = new Set(multi.map(t => t.boat)).size;
   el.textContent = `Multi-day boats: ${n} boats from ${srcs.length} landings • snapshot ${MULTI_AS_OF || '—'} (auto-refreshed Sunday mornings)`;
   if (!MULTI_AS_OF || stale.length) { el.classList.add('stamp-warn'); el.textContent += ' ⚠ stale: ' + (stale.length ? stale.map(x => x.label).join(', ') : 'no data'); }
+})();
+(function fillBajaStamp(){
+  const el = document.getElementById('baja-stamp'); if (!el) return;
+  const srcs = BAJA_SOURCES || [];
+  const today = new Date();
+  const stale = srcs.filter(x => !x.as_of || x.status !== 'ok' || (today - parseDate(x.as_of)) / 86400000 > 14);
+  el.textContent = `Baja outfits: ${OUTFITS.length} outfits • snapshot ${BAJA_AS_OF || '—'}`
+    + ` (auto-refreshed Sunday mornings) — not part of the Processing Planner`;
+  if (!BAJA_AS_OF || !srcs.length || stale.length) {
+    el.classList.add('stamp-warn');
+    el.textContent += ' ⚠ stale: ' + (stale.length ? stale.map(x => x.label).join(', ') : 'no per-outfit status');
+  }
 })();
 calcQuotes();
 </script>

@@ -4,6 +4,52 @@ All notable changes to the Saltwater Long Range Trip Planner. Newest first.
 Format follows [Keep a Changelog](https://keepachangelog.com/); dates are America/Los_Angeles.
 Gitignored data/output files are never committed.
 
+## [2026-12-07] — Baja Trips tab
+
+### Added
+- **Baja Trips tab**, the dashboard's fourth, covering two Baja California outfits that are neither
+  San Diego long-range nor multi-day boats: **Baja Star** (a boat running out of Ensenada, Puerto
+  Escondido, Loreto and La Paz) and **Cedros Sportfishing with Toro** (a lodge on Isla de Cedros).
+  Same filtering design as Trip Finder — month, availability, outfit, trip length — with its own
+  length buckets (≤3, 3.5–4, 4.5+ days) because Baja trips run 2.5–5.5 days rather than 5–16.
+  133 trips at first run, spanning Dec 2026 → Nov 2028.
+- **A third generated data block, `BAJA`**, between its own `// ══ BAJA DATA START/END` markers, and
+  a hand-maintained `OUTFITS` array that `outfitIdx` indexes — the same relationship `BOATS` has to
+  `RAW`, with a test asserting the two orders never drift.
+- **`refresh_multiday.py` now refreshes three surfaces, not two.** `parse_bajastar` reads Baja Star's
+  `/sales/` page on fishingreservations**.com** — the same platform and row grammar as the landings,
+  on the other TLD — anchored forward on the boat label rather than back-scanned from the date,
+  because a trip name there can run to two lines and the page prints paragraph-long descriptions
+  between rows. `parse_cedros` reads one WordPress calendar page per season, discovered by year from
+  the current one. `--skip-baja` leaves the block alone.
+- **A `-3` "call for availability" spots code** and its navy badge, for the rows where Baja Star
+  prints `CALL` instead of a count. Ed's decision: do not guess whether that means open or full.
+- **`data/baja_trips.csv` and `data/baja_sources.json`** audit outputs, and a `baja` section in
+  `data/last_run.json` and `data/refresh.log` for the scheduled task.
+- **A third freshness stamp** (`#baja-stamp`), amber on any outfit older than 14 days or not `ok`,
+  which also states in words that the tab is outside the Processing Planner.
+- 24 Python tests and ~160 jsdom assertions for the new surface, including two source scans that fail
+  if the Processing Planner ever reads the Baja rows, plus fixtures for both outfits (2026-12-07).
+
+### Changed
+- **`js_rows` takes a row `width`**, defaulting to 8 so everything reading `RAW` is untouched; `BAJA`
+  passes 11. It was hard-coded to `RAW`'s eight fields and silently truncated anything wider.
+- **Cedros's capacity is derived, not assumed.** Ed's call was to assume 12 anglers per trip (four
+  pangas at 3 seats). The outfit's own 2028 calendar prints `Spots Left: 24` on 14 trips, so the
+  figure is taken from the largest spots-left count across its pages — 24 — and the 12 is kept only
+  as a floor for the case where every published trip is sold out. Every Cedros row carries
+  `capObserved` or `capAssumed`, and the tab names the basis rather than presenting either as a
+  published capacity.
+- Rule 6's source count is now **18** (four landings, 11 long-range boats, two Baja outfits, both
+  verified headless), and the `.com` finding is recorded there: the old blanket claim that the
+  `fishingreservations` domain CAPTCHAs automated requests was wrong on both TLDs.
+- `PipelineTests` in the Python suite now skips the Baja surface as well as the long-range one, so a
+  missing fixture on another surface cannot report itself as a multi-day failure.
+
+### Fixed
+- Nothing — no existing behaviour was broken by this change. Both existing suites pass unchanged
+  (71 Python tests, 7,061 jsdom assertions), and `check_rates.py` still reports no change.
+
 ## [2026-11-08] — Put the long-range boats and the processor rates on the weekly schedule
 
 Review of the planner's update schedule found only one of its three data surfaces was being

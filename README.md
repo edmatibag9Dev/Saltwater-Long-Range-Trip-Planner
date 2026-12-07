@@ -14,27 +14,34 @@ Planning a long-range fishing trip out of San Diego means checking 11 different 
 
 The second problem this solves is **fish processing planning**. Knowing how many boats are returning on any given day — and how many anglers are on each — lets you plan processing capacity, staffing, and timing in advance rather than reacting on the day. Since September 2026 this counts the **multi-day boats** (1.5-day trips and longer) from Fisherman's Landing, H&M Landing, Point Loma Sportfishing, and Seaforth alongside the long-range fleet. On 2026-08-28 the long-range-only view showed 2 boats and 44 anglers; the dock actually took 16 boats and about 285 anglers that morning.
 
-This dashboard was built to answer two questions at a glance:
+Since December 2026 it also covers two **Baja California outfits** on their own tab. They are
+deliberately absent from the Processing Planner: neither unloads in San Diego, so there is no dock
+processing to plan around (see BUILD-PLAN.md §12).
+
+This dashboard was built to answer three questions at a glance:
 1. Which boats have open trips during the dates I'm available?
 2. How many boats and anglers are returning on each day this month?
+3. What is available from the Baja outfits, and at what price?
 
 ---
 
 ## Features
 
 - **Trip Finder tab** — browse all trips across 11 long-range boats for any month posted (June 2026 through December 2027 at the last refresh)
-- **Month filter** — switch between months with a single click on both tabs
+- **Month filter** — switch months with a single click on every trip tab
 - **Availability badges** — color-coded by open spots (green), low spots (yellow), wait list (red), charter/private (gray), and your personal trip (amber)
 - **Trip length filter** — filter by short (≤5 days), medium (6–8 days), or long (9+ days)
 - **Boat filter** — narrow to a single vessel
-- **Direct booking links** — every trip card links to the live reservation page for current availability
+- **Direct booking links** — every card links to the live reservation page
 - **Processing Planner tab** — see every boat unloading each morning of the selected month: long-range returns derived from departure + trip length, plus multi-day boats (1.5 days or longer, returning 5:00–10:00 AM) from the four San Diego landings, with the long-range / multi-day split and estimated angler counts
-- **Volume indicators** — daily processing load flagged as Light / Moderate / Heavy with color-coded bars (thresholds unchanged: under 60 / 60–99 / 100+ anglers)
-- **Freshness stamps** — the header shows the long-range snapshot date and the multi-day snapshot date separately; the multi-day stamp turns amber and names any landing whose data is older than 14 days
-- **Auto-expand** — heavy days (3+ boats) and your personal trip return day expand automatically on load
-- **Personal trip flag** — your trip is marked 📍 across both tabs
+- **Volume indicators** — daily load flagged Light / Moderate / Heavy with color-coded bars (under 60 / 60–99 / 100+ anglers)
+- **Freshness stamps** — the header shows three snapshot dates separately, long-range, multi-day and Baja; each turns amber and names any source of its own whose data is older than 14 days or did not fetch cleanly
+- **Auto-expand** — heavy days (3+ boats) and your trip's return day expand on load
+- **Personal trip flag** — your trip is marked 📍 across the Trip Finder, Processing Planner and Baja tabs
 - **Invite/code flags** — trips requiring an invitation code are clearly marked ⚠️
 - **Derived return dates** — processing planner data is computed from departure date + trip duration, no manual entry needed
+- **Baja Trips tab** — two Baja outfits (Baja Star, a boat; Cedros Sportfishing with Toro, a lodge on Isla de Cedros), with the same month / availability / outfit / trip-length filtering Trip Finder uses, on its own buckets (≤3, 3.5–4, 4.5+ days) since Baja trips run 2.5–5.5 days. Never feeds the Processing Planner; returned trips are dropped, not carried
+- **Call-for-availability badge** — where Baja Star prints `CALL` instead of a count, the card says so rather than guessing open or full
 - **Processing Calculator tab** — estimate and compare fish-processing cost across two San Diego processors (Fisherman's Processing vs Five Star) by species and service
 
 ---
@@ -43,21 +50,22 @@ This dashboard was built to answer two questions at a glance:
 
 | File | Description |
 |------|-------------|
-| `saltwater_trip_planner.html` | Main dashboard — self-contained, open directly in browser. Long-range trips live in the inline `RAW` array; multi-day trips in the auto-generated `MULTI` block between marker comments |
-| `test-multiday.js` | jsdom integration test of the multi-day Processing Planner (data block vs CSV, rules, Searcher/Intrepid seed, every month renders, Sep 6–7 spot check, Trip Finder isolation, header stamps). `node test-multiday.js` |
+| `saltwater_trip_planner.html` | Main dashboard — self-contained, open directly in browser. Three auto-generated data blocks, each between its own marker comments and none hand-edited: `RAW` (long-range), `MULTI` (multi-day) and `BAJA` (Baja outfits) |
+| `test-multiday.js` | jsdom integration test of the dashboard — each data block against its CSV, the rules, every month rendering, tab isolation, the Baja filters, the header stamps. `node test-multiday.js` |
 | `index.html` | GitHub Pages entry point — redirects the bare site URL to `saltwater_trip_planner.html` |
 | `CONTRIBUTING.md` | Commit message, README and staging standards (verbatim copy of the canonical file) |
-| `AGENTS.md` | Canonical guide for AI agents — file map, data contract, verification gates, scraping protocol, weekly refresh rules |
+| `AGENTS.md` | Canonical agent guide — file map, data contract, verification gates, scraping protocol, refresh rules |
 | `Saltwater_Fish_Processing_Calculator_v2.xlsx` | Offline per-fish processing-cost workbook (Numbers-compatible) — same engine rules, for use at sea |
-| `refresh_multiday.py` | Fetches **both** sets of schedules — the four San Diego landings into the MULTI-DAY block and all 11 long-range boats into the `RAW` block — applies the planner's rules, preserves your own curation in `RAW`, and writes `data/`. Headless, no browser. |
-| `check_rates.py` | Compares both fish processors' published cash rates to what the Processing Calculator quotes and writes `data/rates_check.json`. Reports only — it never edits the dashboard. |
-| `tests/test_refresh_multiday.py` | 15 offline tests for the refresh script (parser, rules, capacity fill, dedupe, block writer, stale/hold safety nets) using saved pages in `tests/fixtures/` |
+| `refresh_multiday.py` | Fetches all three sets of schedules — four landings → `MULTI`, 11 long-range boats → `RAW`, two Baja outfits → `BAJA` — applies each surface's rules, preserves your curation, writes `data/`. Headless, no browser. |
+| `check_rates.py` | Compares both processors' published cash rates to what the calculator quotes, into `data/rates_check.json`. Reports only — never edits the dashboard. |
+| `tests/test_refresh_multiday.py` | 71 offline tests for both scripts (parsers for all three surfaces, rules, capacity fill, dedupe, block writers, stale/hold safety nets, Baja isolation) using saved pages in `tests/fixtures/` |
 | `data/multiday_trips.csv` | Latest kept multi-day rows (1.5-day+, returning 5–10 AM, long-range boats removed) — the audit copy of what the planner shows |
 | `data/landing_trips_raw.csv` | Every trip parsed from the four landings before filtering, for audit |
-| `data/boat_capacity.json`, `data/sources.json`, `data/last_run.json`, `data/refresh.log` | Per-boat max capacity (fills chartered rows), per-landing fetch status and last-good date, last-run summary for the scheduled task, append-only run log |
-| `BUILD-PLAN.md` | The data-refresh design: §1–10 the 2026-09 multi-day work (problem, decisions, data sources, safety nets, phase gate results), §11 the 2026-11 extension to the long-range boats and processor rates |
+| `data/longrange_trips.csv`, `data/baja_trips.csv` | Latest long-range and Baja rows — the audit copy of what each tab shows |
+| `data/boat_capacity.json`, `data/*_sources.json`, `data/last_run.json`, `data/refresh.log` | Per-boat max capacity (fills chartered rows), per-source fetch status and last-good date, last-run summary for the scheduled task, append-only run log |
+| `BUILD-PLAN.md` | The data-refresh design: §1–10 the 2026-09 multi-day work (problem, decisions, data sources, safety nets, phase gate results), §11 the 2026-11 extension to the long-range boats and processor rates, §12 the 2026-12 Baja Trips tab |
 | `README.md` | This file |
-| `tests/fixtures/` | Saved landing pages (2026-09-03) the offline refresh tests parse instead of fetching |
+| `tests/fixtures/` | Saved pages the offline tests parse instead of fetching — four landings (2026-09-03), three boats and both rate pages (2026-11-08), both Baja outfits (2026-12-07) |
 | `CHANGELOG.md` | Version history in Keep a Changelog format, newest first |
 | `llms.txt` | Machine-readable index of the repo's docs for AI agents |
 | `.gitignore` | Keeps `data/hold/`, `data/last-success`, secrets/local config (`.env*`, `CONFIG.local.md`), caches and OS noise out of git |
@@ -101,6 +109,23 @@ Open the hosted copy at https://edmatibag9dev.github.io/Saltwater-Long-Range-Tri
 
 Long-range boats return approximately **6:00–8:00 AM**. Multi-day boats are included only when their posted return time falls between **5:00 and 10:00 AM**; boats returning later in the day do not compete for the morning processing window and are excluded.
 
+### Baja Trips Tab
+
+1. Pick a month — the buttons span every month with a trip posted, across both outfits and all
+   published seasons; the tab opens on the month you are in
+2. Filter by **availability**, **outfit**, or **trip length** (≤3, 3.5–4, 4.5+ days)
+3. Each card shows the outfit, boat or lodge, trip name, departure and return (with clock times
+   where the outfit posts them), length, price, and home port
+4. **Book Now** opens the outfit's own reservation page. A private charter is greyed out as
+   *Charter/Private — Contact Outfit* — someone else's trip, not joinable. An `OPEN CHARTER` on
+   Baja Star is the opposite: an ordinary open-boat trip you can buy a single spot on, and most of
+   its schedule is this
+5. **☎️ Call for availability** means the outfit printed `CALL` instead of a count
+
+> This tab never feeds the Processing Planner, by design — neither outfit unloads in San Diego.
+> Returned trips are dropped rather than carried, which also retires a finished season's calendar
+> page without anyone editing a year list.
+
 ### Processing Calculator Tab
 
 Estimate and compare what your catch will cost to process at two San Diego processors — **Fisherman's Processing** and **Five Star Fish Processing**.
@@ -109,28 +134,30 @@ Estimate and compare what your catch will cost to process at two San Diego proce
 2. Enter **total pounds per species** (Yellowtail, Bluefin, Yellowfin, Wahoo, Rockfish); leave a species at 0 if you kept none
 3. For Yellowtail, Yellowfin, and Rockfish, use the **"under 12 lb"** sub-field to bill that portion at Fisherman's lower weight tier (Bluefin, Wahoo never qualify for the under-12 rate — species-gated, not weight-derived)
 4. **Opt in** to Smoking, Jerky, or Canning to reveal weight fields for the eligible species only — those pounds come out of the fillet weight and are billed at the value-added rate
-   - Smoking: tuna, yellowtail, wahoo (15 lb minimum **per fish**)
-   - Jerky: bluefin and yellowfin only (15 lb minimum **per fish**)
-   - Canning: bluefin and yellowfin only (15 lb minimum **per fish**)
-   - **The 15 lb minimum is per individual fish — pounds do not pool across fish.** Two 10 lb yellowfin cannot combine into a 20 lb smoke order; the processor will not perform it. Enter only pounds sourced from single fish of 15 lb or more. For exact per-fish billing at sea, use the companion [Catch Logger](https://edmatibag9dev.github.io/catch-logger/) — its `engine.js` is the canonical implementation of these cost rules
+   - Smoking: tuna, yellowtail, wahoo · Jerky and Canning: bluefin and yellowfin only
+   - **The 15 lb minimum is per individual fish — pounds do not pool.** Two 10 lb yellowfin cannot combine into a 20 lb smoke order; the processor will not perform it. Enter only pounds from single fish of 15 lb or more. For exact per-fish billing at sea use the companion [Catch Logger](https://edmatibag9dev.github.io/catch-logger/), whose `engine.js` is the canonical implementation of these rules
 5. Read the side-by-side quote: processing subtotal → card fee → **Est. total**, with Fisherman's also showing a **Net est. total** after its prepaid $100 deposit
 6. The lower-cost processor is flagged; the **comparison matrix** below covers locations, dock pickup, hours, rates, deposit terms, and shipping
 
-> Rates are entered from each processor's published price sheet and verified against both live pages on 2026-11-08 — always confirm at drop-off. `check_rates.py` re-checks them every Sunday and reports any change. Every stored rate is the **cash** figure; the card price is derived by adding the processor's own fee. For offline use at sea, `Saltwater_Fish_Processing_Calculator_v2.xlsx` in this repo applies the same per-fish rules in the Numbers app (one row per kept fish). San Diego Fish Processing is excluded because it publishes no rates.
+> Rates come from each processor's published price sheet, verified against both live pages 2026-11-08 — always confirm at drop-off. `check_rates.py` re-checks them every Sunday. Every stored rate is the **cash** figure; the card price is derived by adding the processor's own fee. For offline use at sea, `Saltwater_Fish_Processing_Calculator_v2.xlsx` applies the same per-fish rules in Numbers. San Diego Fish Processing is excluded because it publishes no rates.
 
 ### Update / Refresh Instructions
 
-One command refreshes every trip on the dashboard. Nothing needs a browser — all 15 sources load
+One command refreshes every trip on the dashboard. Nothing needs a browser — all 18 sources load
 headlessly:
 
 ```
-python3 refresh_multiday.py                  # fetch, write data/, update BOTH data blocks
+python3 refresh_multiday.py                  # fetch, write data/, update ALL THREE data blocks
 python3 refresh_multiday.py --dry-run        # fetch and write data/ only, leave the page alone
-python3 refresh_multiday.py --skip-longrange # multi-day only
+python3 refresh_multiday.py --skip-longrange # leave the long-range RAW block alone
+python3 refresh_multiday.py --skip-baja      # leave the Baja BAJA block alone
 python3 check_rates.py                       # compare the processors' published rates (reports only)
 node test-multiday.js                        # dashboard integration tests
 python3 tests/test_refresh_multiday.py       # offline tests against saved pages
 ```
+
+Run these with plain `python3`, not `python3 -I` — `check_rates.py` imports `refresh_multiday` off
+the script directory, which isolated mode drops from the module path.
 
 The scheduled task **`saltwater-multiday-refresh`** ("Saltwater Trip Planner refresh") runs all of
 this every Sunday morning on Ed's Mac, runs both test suites, commits as `data(refresh): …`,
@@ -143,62 +170,41 @@ The cron says 8:15 AM, but the scheduler holds the fire time as a fixed UTC inst
 so the actual clock time is **8:21 AM in summer and 7:21 AM in winter**. Left as is — the landings
 and boats post days ahead, so the hour makes no difference to the data.
 
-#### Multi-day boats (Processing Planner only)
+#### What each surface covers
 
-Sources: Fisherman's Landing, H&M Landing, Point Loma Sportfishing, Seaforth.
+| Block | Sources | Shown in |
+|---|---|---|
+| `MULTI` | the four SD landings; trips 1.5 days+, returning 5:00–10:00 AM | Processing Planner |
+| `RAW` | the 11 long-range boats' own `/sales/` pages | Trip Finder + Processing Planner |
+| `BAJA` | Baja Star's `/sales/` page, Cedros's season calendars | Baja Trips |
 
-Rules applied: trip length 1.5 days or longer, return time 5:00–10:00 AM, long-range boats dropped
-(they live in `RAW`). Safety nets: 30 s per-request timeout with two retries, 10-minute fetch
-budget, a failed landing keeps its previous rows and is marked stale, a row-count collapse below
-60 % of the last run holds the page and writes the CSV to `data/hold/`, a boat that has departed but
-not returned is carried forward, and an unchanged result exits `already-landed` without rewriting
-anything.
+Each block carries curation its source pages cannot supply, and the refresh preserves all of it:
+your own `'ed'` trip flag (matched on boat/outfit + departure date, so a rescheduled trip needs it
+re-added), your shortened trip names, and — on the two San Diego surfaces — trips that have already
+departed, which is the only reason past months stay browsable. `BAJA` is the exception: a returned
+trip is dropped, since nothing there feeds the Processing Planner.
 
-#### Long-range boats (Trip Finder + Processing Planner)
+The safety nets (timeouts, fetch budgets, stale sources keeping their rows, the 60 % collapse guard,
+unresolved rows, exit codes) are specified in **AGENTS.md** under "The data contract" and
+**BUILD-PLAN.md** §10. They are not repeated here.
 
-Automated since 2026-11-08, from each boat's own `/sales/` page. Before that these 11 boats were
-updated by hand through a browser extension, and the snapshot had drifted four months — the booking
-pages were believed to block automated requests, which turned out not to be true of the pages the
-planner needs.
-
-`RAW` holds three things the boat pages cannot supply, and the refresh carries all three forward:
-
-- **your own trip flag** — `'ed'` on a trip's flags array. Matched on boat + departure date, so a
-  trip that gets rescheduled loses the flag and needs it re-added.
-- **shortened trip names** — the pages shout them across several lines
-  (`PENN SPONSORED ULTRA LIMITED LOAD` / `**DEFINTE GO**`). An existing name always wins; only a
-  trip never seen before takes the page's own wording, which you can then tidy by hand.
-- **trips that already departed** — the pages drop a trip the moment it sails, so past months stay
-  browsable only because the refresh keeps them.
-
-Safety nets beyond the multi-day ones: the 60 % collapse guard runs **per boat**, so one boat
-emptying cannot hide behind the other ten; a row whose fields do not all parse cleanly keeps its
-previous values and is counted as `unresolved` rather than published as a guess (two rows on Royal
-Star do this every week — it is the steady state, and only above 5 % of rows does it flag the run);
-and a future trip that has vanished from a healthy page is treated as cancelled, dropped, and
-logged by name.
-
-Exit codes for both surfaces, whichever is worse: 0 landed / already-landed, 2 partial, 3 hold,
-4 failed.
-
-**Do not hand-edit `RAW` or the `MULTI` block** — both are generated between marker comments and the
-next run overwrites anything you put there. To change what the refresh produces, edit
-`refresh_multiday.py` and its tests. New months appear in both tabs automatically.
+**Do not hand-edit the `RAW`, `MULTI` or `BAJA` blocks** — all three are generated between marker
+comments and the next run overwrites anything you put there. To change what the refresh produces,
+edit `refresh_multiday.py` and its tests. New months appear automatically.
 
 #### Processing rates
 
-`check_rates.py` compares both processors' published **cash** rates to what the calculator quotes
-and writes `data/rates_check.json`. It **never edits the dashboard**: the published sheets carry a
-cash and a credit column, and Five Star prices 3 mil and 5 mil bags differently, so choosing the
-right figure is a judgement call. The Sunday run reports any difference in its Slack line and you
-update `PROCESSORS` yourself.
+`check_rates.py` compares both processors' published **cash** rates to what the calculator quotes and
+writes `data/rates_check.json`. It **never edits the dashboard**: the sheets carry both a cash and a
+credit column and Five Star prices 3 mil and 5 mil bags differently, so choosing the figure is a
+judgement call. The Sunday run reports any difference in Slack and you update `PROCESSORS` yourself.
 
-Every rate stored in `PROCESSORS` is the **cash** figure. The card price is derived — `calcQuotes`
-adds the processor's own fee (3 % Fisherman's, 3.95 % Five Star) on top. Storing a value from a
-published credit-card column charges that fee twice; three Five Star fields did exactly that until
-2026-11-08. After any rate edit, run `python3 check_rates.py` and confirm it reports no change.
+Store the **cash** figure only — `calcQuotes` adds the processor's own fee (3 % Fisherman's, 3.95 %
+Five Star) on top, so a credit-column value charges it twice. After any rate edit run
+`python3 check_rates.py` and confirm it reports no change.
 
-**To flag your own trip** — add `'ed'` to the flags array in the trip's data row: `[boatIdx, name, deptDate, days, capacity, spots, price, ['ed']]`
+**To flag your own trip** — add `'ed'` to the flags array in its data row, the last field in both
+`RAW` and `BAJA`. The next refresh keeps it.
 
 ### Reservation Tips
 
@@ -231,9 +237,8 @@ All trip data was scraped directly from each boat's live reservation system. The
 | Intrepid | https://intrepid.fishingreservations.net/sales/ |
 
 All 11 are read weekly by `refresh_multiday.py` straight from these pages, which load headlessly —
-no browser needed (verified 2026-11-08). Searcher and Intrepid were added 2026-09-03 and originally
-seeded second-hand from the landing schedule pages because their own booking pages were thought to
-CAPTCHA; they do not, and both are now read directly like the rest.
+no browser needed (verified 2026-11-08). See CHANGELOG.md for how Searcher and Intrepid came to be
+read directly rather than seeded from the landing pages.
 
 **Multi-day boats (Processing Planner only)** — refreshed weekly by `refresh_multiday.py`, no browser needed:
 
@@ -244,9 +249,24 @@ CAPTCHA; they do not, and both are now read directly like the rest.
 | Point Loma Sportfishing | https://www.pointlomasportfishing.com/schedules.php (paged) |
 | H&M Landing | https://www.hmlanding.com/xolacache (JSONP feed behind the trip calendar) |
 
+**Baja outfits (Baja Trips tab only)** — refreshed weekly by `refresh_multiday.py`, no browser needed
+(verified 2026-12-07):
+
+| Outfit | Schedule source |
+|------|-----------------|
+| Baja Star Sportfishing | https://bajastar.fishingreservations.com/sales/ (single page; note the **.com** TLD) |
+| Cedros Sportfishing with Toro | https://cedrossportfishingwithtoro.com/calendar-&lt;year&gt;/ (one page per season) |
+
+Baja Star's marketing site (`bajastarsportfishing.com`) posts no dates — its schedule lives on the
+platform above, the same one the landings and long-range boats use. Cedros publishes a page per
+season (2026–2028 at the last check; 2029 was a 404); the refresh tries the current year and the two
+after it, so a new season appears on its own.
+
 **Last multi-day refresh:** 2026-12-06 (updated automatically by `refresh_multiday.py`)
 
 **Last long-range refresh:** 2026-12-06 (updated automatically by `refresh_multiday.py`)
+
+**Last Baja refresh:** 2026-12-07 (updated automatically by `refresh_multiday.py`)
 
 Calibration source for past days: https://www.sandiegofishreports.com/dock_totals/boats.php?date=YYYY-MM-DD (boats by landing with anglers and trip type).
 
@@ -294,42 +314,41 @@ Red Rooster III posts their schedule on a custom site (`redrooster3.com`) rather
 
 The Processing Planner shows **boat capacity** as the angler count, not actual bookings. Real passenger counts may be lower. Charter and private trips with no listed capacity default to ~20 for planning purposes.
 
+### Cedros publishes no trip capacity
+
+Cedros prints only the spots still open on each trip, never the total. The 24-angler figure the Baja
+tab shows is **derived** from the largest spots-left count across its own calendar pages — a season
+nobody has booked yet shows the whole operation. It is not a published capacity, and the tab says so;
+each row carries `capObserved` or `capAssumed` recording the basis.
+
+### Baja trip prices move with fuel
+
+Baja Star states its rates track the daily diesel price per litre and are adjusted to the market rate
+at the time of service, so a price shown is the posted figure, not a quote. Its terms put the deposit
+at 50% and exclude gratuities.
+
 ---
 
 ## Workarounds
 
 ### CAPTCHA on fishingreservations.net
 
-Not needed for the weekly refresh — kept as the repair path if a boat ever starts refusing
-headless requests. The refresh would mark that boat stale and keep its previous rows, so the
-dashboard degrades rather than breaking, and you can fill the gap by hand:
-
-1. Open the boat's reservation link in your browser
-2. Use the Claude in Chrome extension to read the tab's content
-3. Claude reads through your loaded session, so the CAPTCHA does not trigger
-
-Check whether it is actually needed before reaching for it:
-
-```bash
-curl -s -o /dev/null -w '%{http_code}\n' -A 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0 Safari/537.36' https://shogun.fishingreservations.net/sales/
-```
+Not needed for the weekly refresh — kept as the repair path if a source ever starts refusing
+headless requests. The refresh marks that source stale and keeps its previous rows, so the dashboard
+degrades rather than breaking, and you can fill the gap by opening the page in your browser and
+having Claude read the tab through the Chrome extension, which uses your loaded session. Check
+whether it is actually needed first — AGENTS.md Rule 6 carries the one-line `curl` probe.
 
 ### A few rows each week are not re-read
 
-Edit those rows in `RAW` directly. The refresh will keep your values — an unresolved row is never
+Edit those rows in `RAW` directly. The refresh keeps your values — an unresolved row is never
 overwritten from the page.
 
-### Availability is a snapshot
+### The rest
 
-Always click **Book Now →** to verify current availability on the live reservation page before making plans.
-
-### Red Rooster III — no 2026 schedule
-
-Check their site directly for 2026 dates.
-
-### Angler counts are capacity-based
-
-No workaround.
+**Availability is a snapshot:** always click **Book Now →** to verify on the live page before making
+plans. **Red Rooster III:** check their site directly for dates. **Angler counts** (capacity-based)
+and **Cedros's derived capacity**: no workaround — read the figure as the upper bound it is.
 
 ---
 
@@ -338,14 +357,14 @@ No workaround.
 - **Zero dependencies** — pure HTML, CSS, and vanilla JavaScript. No npm, no build step, no server required
 - **Single file** — all CSS and JS are inline. The entire dashboard is one `.html` file
 - **Works as `file://`** — open directly from your desktop or any static host
-- **Trip data structure** — stored as a compact JS array in the format `[boatIdx, name, deptDate, days, capacity, spots, price, flags]`. Spot codes: `-2` = in progress, `-1` = charter/private, `0` = wait list, `1–3` = low spots, `4+` = open
-- **Processing Planner is derived** — return dates are computed from `deptDate + days` at runtime, not stored separately. This means the processing planner is always in sync with the trip data with no extra maintenance
-- **Month filtering** — both tabs filter client-side from the same dataset using JavaScript
-- **Personal trip flagging** — Ed's trips are marked with the `'ed'` flag in the data array and receive amber styling + 📍 marker across both tabs
+- **Trip data structure** — three compact JS arrays, one per surface; the row shapes and spot codes are specified in AGENTS.md under "The data contract"
+- **Long-range returns are derived** — computed from `deptDate + days` at runtime, so the Processing Planner stays in sync with no extra maintenance. Multi-day and Baja rows store what their source publishes
+- **Month filtering** — every tab filters client-side from the same in-memory data
+- **Personal trip flagging** — the `'ed'` flag gives a trip amber styling and a 📍 marker wherever it appears
 - **Teal-Sage brand** — dashboard uses brand tokens (#2C7A6B teal, #2B4C7E navy) with Fraunces / Inter / IBM Plex Mono fonts; availability green/yellow/red kept distinct from brand teal
 
 ---
 
-*Last data pull: 2026-11-08 (automatic, every Sunday) | Processing rates verified: 2026-11-08 | Built with Claude (Anthropic) | Standards: CONTRIBUTING.md + AGENTS.md*
+*Last data pull: 2026-12-07 (automatic, every Sunday) | Processing rates verified: 2026-11-08 | Built with Claude (Anthropic) | Standards: CONTRIBUTING.md + AGENTS.md*
 
-*Last updated: 2026-11-08*
+*Last updated: 2026-12-07*

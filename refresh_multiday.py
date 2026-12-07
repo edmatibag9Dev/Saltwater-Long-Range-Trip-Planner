@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""refresh_multiday.py — refresh both of the planner's trip-data blocks.
+"""refresh_multiday.py — refresh all three of the planner's trip-data blocks.
 
-Two independent surfaces, one run:
+Three independent surfaces, one run:
 
 MULTI-DAY (the four San Diego landings → the MULTI block, Processing Planner only)
   FL  Fisherman's Landing   https://fishermanslanding.fishingreservations.net/resos/?page=N
@@ -20,14 +20,24 @@ LONG-RANGE (the 11 long-range boats → the RAW block, both tabs)
   page cannot supply — Ed's 'ed' flag, his shortened trip names, and departed trips — and
   all three are carried forward.
 
+BAJA (two Baja California outfits → the BAJA block, Baja Trips tab only)
+  https://bajastar.fishingreservations.com/sales/          Baja Star (note the .com TLD)
+  https://cedrossportfishingwithtoro.com/calendar-<year>/  Cedros w/ Toro, one page a season
+  Added 2026-12-07. Neither is a San Diego long-range or multi-day boat and neither
+  unloads in San Diego — Baja Star fillets and vacuum-seals onboard, Cedros is a lodge on
+  Isla de Cedros — so no row here reaches the Processing Planner. Cedros posts no clock
+  times and no trip total, only spots left; its capacity is Ed's assumption of 12, flagged
+  'capAssumed' on every row. A trip that has already returned is dropped, which retires a
+  past season's calendar page on its own.
+
 Safety nets (BUILD-PLAN §10):
   * per-request timeout 30 s, 2 retries (10 s, 30 s backoff), 1.5 s spacing between pages
   * each surface gets its own 10-minute fetch budget
   * a landing or boat that fails, CAPTCHAs, or parses to 0 rows keeps its previous rows
     and is marked stale
   * multi-day: kept rows below 60 % of the previous run → HOLD (CSV to data/hold/)
-  * long-range: the same 60 % collapse guard, judged PER BOAT, so one boat emptying cannot
-    hide behind the other ten
+  * long-range and baja: the same 60 % collapse guard, judged PER BOAT and PER OUTFIT, so
+    one source emptying cannot hide behind the others
   * long-range rows are written only when every field parsed cleanly; anything else keeps
     its previous RAW values and is counted as "unresolved", so a per-boat page quirk is
     reported as a number rather than published as wrong trip data. A handful of those is
@@ -41,13 +51,14 @@ Usage:
   python3 refresh_multiday.py                   # live fetch, write data/ and both blocks
   python3 refresh_multiday.py --dry-run         # live fetch, write data/ only, leave HTML alone
   python3 refresh_multiday.py --offline DIR     # parse saved pages in DIR instead of fetching
-  python3 refresh_multiday.py --skip-longrange  # multi-day only
+  python3 refresh_multiday.py --skip-longrange  # leave the long-range RAW block alone
+  python3 refresh_multiday.py --skip-baja       # leave the Baja BAJA block alone
   python3 refresh_multiday.py --html PATH       # planner HTML (default: ./saltwater_trip_planner.html)
 
-Exit code is the worse of the two surfaces:
+Exit code is the worst of the three surfaces:
   0 landed / already-landed · 2 partial (something stale or unresolved) · 3 hold · 4 failed
 data/last_run.json always carries the outcome, with per-surface detail under
-"multiday" and "longrange" for the scheduled task's report.
+"multiday", "longrange" and "baja" for the scheduled task's report.
 """
 from __future__ import annotations
 
@@ -501,11 +512,15 @@ LR_NAME_SKIP = ({"-", "passport required", "meals included in price",
                  "permits included in price", "trip info"} | LR_CHARTER_WORDS)
 
 
-def js_rows(src: str) -> list[list]:
+def js_rows(src: str, width: int = 8) -> list[list]:
     """Read a JS array-of-arrays literal into Python lists.
 
     Quote-aware on purpose: a regex that rewrites '...' spans mangles apostrophes inside
     double-quoted names ("Ken's Custom Reels"), which is 52 of RAW's rows.
+
+    `width` is the row's field count, trailing flags array included: 8 for RAW (the default,
+    so nothing reading RAW has to pass it) and 11 for BAJA. A row one field short is padded
+    with an empty flags array, which is how RAW's older hand-written rows were spelled.
     """
     rows: list[list] = []
     i, n = 0, len(src)
@@ -582,10 +597,10 @@ def js_rows(src: str) -> list[list]:
                     vals.append(float(v) if "." in v else int(v))
                 except ValueError:
                     pass
-        if len(vals) >= 7 and isinstance(vals[0], int):
-            if len(vals) == 7:
+        if len(vals) >= width - 1 and isinstance(vals[0], int):
+            if len(vals) == width - 1:
                 vals.append([])
-            out.append(vals[:8])
+            out.append(vals[:width])
     return out
 
 
@@ -911,6 +926,428 @@ def run_longrange(args, started: dt.datetime, deadline: float, html_path: Path) 
 
 
 # ----------------------------------------------------------------------------- main
+# ============================================================================ Baja outfits
+# A third trip surface (added 2026-12-07). Baja California outfits that are neither San Diego
+# long-range boats nor multi-day boats off the four landings, and that never unload in San
+# Diego: Baja Star fillets and vacuum-seals onboard (50 lb per person included in the fare)
+# and Cedros is a lodge on Isla de Cedros. Nothing here reaches the Processing Planner —
+# these rows feed one tab that answers one question, what is open for a party and at what
+# price. Ed's decisions, 2026-12-07: D14 separate tab and separate block, D15 Cedros capacity
+# assumed at 12, D16 a 'CALL' availability cell gets its own code.
+
+# Cedros publishes a spots-left count but never a trip total. Ed's call (2026-12-07) was to
+# assume 12 anglers — four pangas at 3 seats. His own data contradicts it: the barely-booked
+# 2028 calendar prints "Spots Left: 24" on 14 trips, so the real trip total is at least 24.
+# So the capacity is DERIVED instead of assumed — the largest spots-left figure the outfit
+# itself publishes across all its calendar pages — and Ed's 12 is kept only as a floor for
+# the degenerate case where every published trip is sold out and the maximum is 0. A derived
+# figure carries the flag 'capObserved'; the floor carries 'capAssumed'.
+CEDROS_CAP = 12
+# How many calendar-<year> pages to try, counting from the current year. A year whose page
+# 404s is simply absent (2029 did on 2026-12-07), and a year whose trips have all returned
+# contributes nothing, so the 2026 page drops itself once its November season ends.
+BAJA_CAL_YEARS = 3
+
+BAJA_SOURCES = [
+    {"slug": "bajastar", "name": "Baja Star", "kind": "fr_sales", "row_label": "Baja Star",
+     "url": "https://bajastar.fishingreservations.com/sales/",
+     "book": "https://bajastar.fishingreservations.com/sales/",
+     "site": "https://bajastarsportfishing.com"},
+    {"slug": "cedros", "name": "Cedros w/ Toro", "kind": "cedros_cal", "cap": CEDROS_CAP,
+     "url": "https://cedrossportfishingwithtoro.com/calendar-{year}/",
+     "book": "https://cedrossportfishingwithtoro.com/shop/",
+     "site": "https://cedrossportfishingwithtoro.com"},
+]
+BAJA_MARK_START = "// ══ BAJA DATA START"
+BAJA_MARK_END = "// ══ BAJA DATA END"
+BAJA_CSV_FIELDS = ["idx", "outfit", "name", "dep", "deptime", "ret", "rettime", "days",
+                   "cap", "spots", "price", "flags", "src", "note"]
+
+BAJA_CALL_WORDS = {"call", "call us", "call for availability", "call for price", "inquire"}
+BAJA_AVAIL_WORDS = (LR_FULL_WORDS | LR_CHARTER_WORDS | LR_PROGRESS_WORDS | BAJA_CALL_WORDS)
+BAJA_DAYS_RE = re.compile(r"^(\d+(?:\.\d+)?)\s*[- ]?Days?$", re.I)
+
+MONTH_NAMES = ["", "january", "february", "march", "april", "may", "june",
+               "july", "august", "september", "october", "november", "december"]
+CEDROS_START_RE = re.compile(r"^([A-Za-z]{3,9})\.?\s+(\d{1,2})\s*[-–]$")
+CEDROS_END_RE = re.compile(r"^([A-Za-z]{3,9})\.?\s+(\d{1,2})$")
+CEDROS_DAYS_RE = re.compile(r"^\(\s*(\d+(?:\.\d+)?)\s*days?\s*\)$", re.I)
+CEDROS_SPOTS_RE = re.compile(r"^spots?\s+left\s*:\s*(\d+)$", re.I)
+
+
+def month_num(s: str) -> int | None:
+    """Month number from a full name or a 3+ letter abbreviation ('Sep', 'Sept', 'September')."""
+    w = norm(s).rstrip(".")
+    if len(w) < 3:
+        return None
+    hits = [k for k in range(1, 13) if MONTH_NAMES[k].startswith(w)]
+    return hits[0] if len(hits) == 1 else None
+
+
+def parse_bajastar(page: str, src: str, label: str = "Baja Star") -> list[dict]:
+    """Baja Star's /sales/ page on fishingreservations.com — same platform and row grammar
+    as the Seaforth and Fisherman's pages, on the .com TLD rather than .net.
+
+    Row grammar (visible text):
+        [label] [trip name…] [N Day] [dep date] [dep time] [ret date] [ret time]
+        [cap] [price | '-'] [spots]
+
+    Anchored forward on the boat-label line instead of back-scanned from the date the way
+    parse_landing_page works, because a trip name here can run to two lines ('LARRY BROWN
+    PRIVATE CHARTER' / 'ROUNDTRIP CABO') and the page also prints standalone section headers
+    and paragraph-long trip descriptions between rows, which a back-scan reads as the name.
+    """
+    L = visible_lines(page)
+    rows: list[dict] = []
+    i, n = 0, len(L)
+    while i < n:
+        if norm(L[i]) != norm(label):
+            i += 1
+            continue
+        j = i + 1
+        name_parts: list[str] = []
+        while (j < n and len(name_parts) < 4 and not BAJA_DAYS_RE.match(L[j])
+               and not DATE_RE.match(L[j]) and norm(L[j]) != norm(label)):
+            name_parts.append(L[j])
+            j += 1
+        md = BAJA_DAYS_RE.match(L[j]) if j < n else None
+        if not md:
+            i += 1
+            continue
+        days = float(md.group(1))
+        j += 1
+        if not (j + 1 < n and DATE_RE.match(L[j]) and TIME_RE.match(L[j + 1])):
+            i += 1
+            continue
+        dep, deptime = mdy(DATE_RE.match(L[j])), L[j + 1]
+        j += 2
+        ret = rettime = ""
+        if j < n and DATE_RE.match(L[j]):
+            ret = mdy(DATE_RE.match(L[j]))
+            j += 1
+            if j < n and TIME_RE.match(L[j]):
+                rettime = L[j]
+                j += 1
+        cap = price = spots = ""
+        if j < n and re.fullmatch(r"\d+", L[j]):
+            cap = L[j]
+            j += 1
+        if j < n and (L[j].startswith("$") or L[j] == "-"):
+            price = "" if L[j] == "-" else L[j]
+            j += 1
+        if j < n and (re.fullmatch(r"\d+", L[j]) or norm(L[j]) in BAJA_AVAIL_WORDS):
+            spots = L[j]
+            j += 1
+        rows.append(dict(outfit=label, name=" ".join(name_parts).strip(), dep=dep,
+                         deptime=deptime, ret=ret, rettime=rettime, days=days,
+                         cap=cap, spots=spots, price=price, src=src))
+        i = j
+    return rows
+
+
+def cedros_capacity(rows: list[dict], floor: int = CEDROS_CAP) -> tuple[int, str]:
+    """Trip total for Cedros, derived from its own pages.
+
+    The outfit never prints a capacity, only the spots still open, so the largest spots-left
+    figure across every calendar page is the best evidence of the total: a season nobody has
+    booked yet shows the whole boat. Returns (capacity, flag) — 'capObserved' when the pages
+    supplied it, 'capAssumed' when they were all sold out and the floor had to stand in.
+    """
+    seen = [int(r["spots"]) for r in rows if str(r.get("spots", "")).isdigit()]
+    top = max(seen) if seen else 0
+    return (top, "capObserved") if top >= floor else (floor, "capAssumed")
+
+
+def parse_cedros(page: str, src: str, year: int, label: str = "Cedros w/ Toro",
+                 cap: int = CEDROS_CAP) -> list[dict]:
+    """Cedros Sportfishing with Toro — one WordPress page per season, /calendar-<year>/.
+
+    Row grammar (visible text), a fixed five-line stride:
+        ['<Mon> <d>  -'] ['<Mon> <d>'] ['(N days)'] ['Spots Left: N'] ['$price']
+
+    The page carries no clock times and no trip total, only the spots still open, so
+    deptime/rettime stay empty and the caller fills cap in afterwards from every page at
+    once (see cedros_capacity) — one page cannot see the others' counts. The year is
+    the page's own, passed in by the caller; a range whose end month precedes its start month
+    rolls into the next year, which the May–November season never does but costs nothing.
+    """
+    L = visible_lines(page)
+    rows: list[dict] = []
+    i, n = 0, len(L)
+    while i < n:
+        m1 = CEDROS_START_RE.match(L[i])
+        if not m1 or i + 3 >= n:
+            i += 1
+            continue
+        m2, m3, m4 = (CEDROS_END_RE.match(L[i + 1]), CEDROS_DAYS_RE.match(L[i + 2]),
+                      CEDROS_SPOTS_RE.match(L[i + 3]))
+        mo1 = month_num(m1.group(1))
+        mo2 = month_num(m2.group(1)) if m2 else None
+        if not (m2 and m3 and m4 and mo1 and mo2):
+            i += 1
+            continue
+        y2 = year + 1 if mo2 < mo1 else year
+        days = float(m3.group(1))
+        fishing = days - 0.5  # the page's own rule: a 4-day trip is 3.5 days fishing
+        price = L[i + 4] if i + 4 < n and L[i + 4].startswith("$") else ""
+        rows.append(dict(
+            outfit=label,
+            name=f"{m3.group(1)}-Day Trip ({fishing:g} days fishing)",
+            dep=f"{year}-{mo1:02d}-{int(m1.group(2)):02d}", deptime="",
+            ret=f"{y2}-{mo2:02d}-{int(m2.group(2)):02d}", rettime="",
+            days=days, cap=str(cap), spots=m4.group(1), price=price, src=src))
+        i += 4
+    return rows
+
+
+def baja_spots(avail: str, name: str, has_price: bool, cap: int | None) -> int | None:
+    """Map a Baja availability cell to the BAJA spots encoding, or None if unreadable.
+
+        -3 call for availability · -2 in progress · -1 charter/private
+         0 full / wait list · 1+ spots open
+
+    'OPEN CHARTER' is Baja Star's name for an ordinary open-boat trip that anyone can buy a
+    single spot on — 20 of its 32 rows say it — so only a 'CHARTER' that is NOT an open
+    charter closes the row. Reading every 'charter' as closed would hide most of the schedule.
+    """
+    w, nm = norm(avail), norm(name)
+    if "charter" in nm and "open charter" not in nm:
+        return -1
+    if w in BAJA_CALL_WORDS:
+        return -3
+    if w in LR_CHARTER_WORDS:
+        return -1
+    if w in LR_PROGRESS_WORDS:
+        return -2
+    if w in LR_FULL_WORDS:
+        return 0
+    if re.fullmatch(r"\d+", w):
+        return int(w)
+    if not has_price and cap is None:
+        return -1
+    return None
+
+
+def read_baja_rows(html: str) -> list[dict]:
+    """Current BAJA rows as dicts. Works before the markers exist and after."""
+    a = html.find(BAJA_MARK_START)
+    src = html[a:html.find(BAJA_MARK_END, a)] if a >= 0 else html
+    m = re.search(r"const BAJA\s*=\s*\[", src)
+    if not m:
+        return []
+    start, depth = m.end() - 1, 0
+    for k in range(start, len(src)):
+        if src[k] == "[":
+            depth += 1
+        elif src[k] == "]":
+            depth -= 1
+            if depth == 0:
+                return [dict(idx=r[0], name=r[1], dep=r[2], deptime=r[3], ret=r[4],
+                             rettime=r[5], days=r[6], cap=r[7], spots=r[8], price=r[9],
+                             flags=list(r[10] or []))
+                        for r in js_rows(src[start + 1:k], width=11)
+                        if len(r) >= 11 and isinstance(r[1], str) and isinstance(r[2], str)]
+    return []
+
+
+def render_baja_block(rows: list[dict], as_of: str, outfits: list[dict]) -> str:
+    lines = [f"{BAJA_MARK_START} (auto-generated by refresh_multiday.py — do not hand-edit) ══",
+             f"const BAJA_AS_OF = '{as_of}';",
+             "const BAJA_SOURCES = " + json.dumps(
+                 [{"label": o["name"], "as_of": o.get("last_good", ""),
+                   "status": o.get("status", "")} for o in outfits],
+                 separators=(",", ":")) + ";",
+             "// outfitIdx indexes the OUTFITS array above, which stays hand-maintained — it",
+             "// only changes when an outfit is added. tests/test_refresh_multiday.py asserts",
+             "// that OUTFITS and refresh_multiday.py's BAJA_SOURCES stay in the same order.",
+             "// Baja trips never unload in San Diego, so no row here reaches the Processing",
+             "// Planner — this block feeds the Baja Trips tab only.",
+             "// Format: [outfitIdx, name, dep(YYYY-MM-DD), deptime, ret(YYYY-MM-DD), rettime,",
+             "//          days, capacity, spots, price, flags]",
+             "// deptime/rettime are '' when the outfit does not post a clock time (Cedros).",
+             "// spots: -3=call for availability, -2=in progress, -1=charter/private,",
+             "//        0=full/wait list, 1+=spots open",
+             "// flags: array of strings: 'ed' (Ed's trip), 'private' (closed charter),",
+             "//        'capObserved' (capacity derived from the outfit's own spots-left",
+             "//        figures, not printed as a total), 'capAssumed' (fallback floor)",
+             "const BAJA = ["]
+    for r in sorted(rows, key=lambda r: (r["dep"], int(r["idx"]), norm(str(r["name"])))):
+        days = float(r["days"])
+        cap = r.get("cap")
+        lines.append("[" + ",".join([
+            str(int(r["idx"])), js_str(str(r["name"])), js_str(r["dep"]),
+            js_str(r.get("deptime") or ""), js_str(r.get("ret") or ""),
+            js_str(r.get("rettime") or ""),
+            str(int(days) if days == int(days) else days),
+            str(int(cap) if cap not in (None, "") else -1),
+            str(int(r["spots"])), js_str(r.get("price") or "—"),
+            "[" + ",".join(js_str(f) for f in sorted(r.get("flags") or [])) + "]"]) + "],")
+    lines.append("];")
+    lines.append(f"{BAJA_MARK_END} ══")
+    return "\n".join(lines)
+
+
+def run_baja(args, started: dt.datetime, deadline: float, html_path: Path) -> dict:
+    """Refresh the Baja BAJA rows. Returns a summary; writes data files but never the HTML
+    (run() owns that, so the page is only ever rewritten once per run)."""
+    today = started.strftime("%Y-%m-%d")
+    year = started.year
+    prev = read_baja_rows(html_path.read_text(encoding="utf-8")) if html_path.exists() else []
+    prev_by_key = {(int(p["idx"]), p["dep"]): p for p in prev}
+    outfits: list[dict] = []
+    kept: list[dict] = []
+    unresolved = 0
+
+    for idx, o in enumerate(BAJA_SOURCES):
+        info = {"name": o["name"], "status": "ok", "http": [], "pages": 0, "rows_raw": 0,
+                "rows_kept": 0, "last_good": ""}
+        prev_n = sum(1 for p in prev if int(p["idx"]) == idx)
+        raw: list[dict] = []
+        try:
+            if args.offline:
+                files = sorted(Path(args.offline).glob(f"BAJA_{o['slug']}*"))
+                if not files:
+                    raise RuntimeError("no offline fixture")
+                for f in files:
+                    body = f.read_text(encoding="utf-8", errors="ignore")
+                    if o["kind"] == "cedros_cal":
+                        ym = re.search(r"(20\d\d)", f.stem)
+                        raw += parse_cedros(body, f.name, int(ym.group(1)) if ym else year,
+                                            o["name"], o.get("cap", CEDROS_CAP))
+                    else:
+                        raw += parse_bajastar(body, f.name, o.get("row_label", o["name"]))
+                    info["pages"] += 1
+            elif o["kind"] == "cedros_cal":
+                for y in range(year, year + BAJA_CAL_YEARS):
+                    if time.monotonic() > deadline:
+                        raise RuntimeError("fetch budget exhausted")
+                    status, body = fetch(o["url"].format(year=y), deadline)
+                    info["http"].append(status)
+                    if status == 404:
+                        continue  # that season is not published yet
+                    if status != 200:
+                        raise RuntimeError(f"http {status} on {y}")
+                    if is_captcha(body):
+                        raise RuntimeError(f"captcha page on {y}")
+                    raw += parse_cedros(body, f"calendar-{y}", y, o["name"],
+                                        o.get("cap", CEDROS_CAP))
+                    info["pages"] += 1
+                    time.sleep(PAGE_SPACING_S)
+            else:
+                status, body = fetch(o["url"], deadline)
+                info["http"].append(status)
+                if status != 200:
+                    raise RuntimeError(f"http {status}")
+                if is_captcha(body):
+                    raise RuntimeError("captcha page")
+                raw = parse_bajastar(body, "sales", o.get("row_label", o["name"]))
+                info["pages"] = 1
+            if not raw:
+                raise RuntimeError("parsed 0 rows")
+            if o["kind"] == "cedros_cal":
+                cap_n, cap_flag = cedros_capacity(raw, o.get("cap", CEDROS_CAP))
+                info["cap"], info["cap_flag"] = cap_n, cap_flag
+                for r in raw:
+                    r["cap"] = str(cap_n)
+                log(f"  BAJA {o['name']}: capacity {cap_n} ({cap_flag})")
+            info["rows_raw"] = len(raw)
+        except Exception as e:
+            info["status"], info["error"] = "stale", str(e)
+            raw = []
+            log(f"WARN Baja {o['name']}: {e} — keeping {prev_n} previous rows")
+
+        rows: list[dict] = []
+        if info["status"] == "ok":
+            for r in raw:
+                cap = int(r["cap"]) if str(r.get("cap", "")).isdigit() else None
+                spots = baja_spots(r.get("spots", ""), r.get("name", ""),
+                                   bool(r.get("price")), cap)
+                key = (idx, r["dep"])
+                old = prev_by_key.get(key)
+                if spots is None:
+                    # Publish nothing we could not read: keep the previous row if there is
+                    # one, and count it as unresolved rather than guessing an availability.
+                    unresolved += 1
+                    if old:
+                        rows.append(dict(old, idx=idx, note="unresolved-kept"))
+                    continue
+                flags = set(old["flags"]) if old else set()
+                flags.discard("private")
+                flags.discard("capAssumed")
+                flags.discard("capObserved")
+                if "charter" in norm(r.get("name", "")) and "open charter" not in norm(r.get("name", "")):
+                    flags.add("private")
+                if o["kind"] == "cedros_cal":
+                    flags.add(info.get("cap_flag", "capAssumed"))
+                # Keep Ed's curated name over the page's own, the way RAW does.
+                name = old["name"] if old and "ed" in flags else r["name"]
+                rows.append(dict(idx=idx, outfit=o["name"], name=name, dep=r["dep"],
+                                 deptime=r.get("deptime", ""), ret=r.get("ret", ""),
+                                 rettime=r.get("rettime", ""), days=r["days"], cap=cap,
+                                 spots=spots, price=r.get("price", ""),
+                                 flags=sorted(flags), src=r.get("src", ""), note=""))
+            fresh_keys = {(int(x["idx"]), x["dep"]) for x in rows}
+            # An outfit drops a trip from its page the moment it departs, so a party already
+            # at sea is invisible to the fetch. Carry those forward and mark them in progress.
+            for p in prev:
+                if int(p["idx"]) != idx or (idx, p["dep"]) in fresh_keys:
+                    continue
+                if p["dep"] < today <= (p.get("ret") or p["dep"]):
+                    rows.append(dict(p, idx=idx, outfit=o["name"], spots=-2,
+                                     src="carried", note="departed-carried"))
+            if prev_n and len(rows) < HOLD_RATIO * prev_n:
+                info["status"] = "held"
+                info["error"] = f"{len(rows)} rows vs {prev_n} last run (< {int(HOLD_RATIO*100)}%)"
+                log(f"WARN Baja {o['name']}: {info['error']} — keeping previous rows")
+                rows = []
+            else:
+                info["last_good"] = today
+        if not rows and info["status"] != "ok":
+            rows = [dict(p, idx=idx, outfit=o["name"], src="kept", note="source-stale")
+                    for p in prev if int(p["idx"]) == idx]
+        # Drop anything that has already come home: this surface has no Processing Planner
+        # role, so a returned trip is only clutter. 2026's whole Cedros season goes this way.
+        rows = [r for r in rows if (r.get("ret") or r["dep"]) >= today]
+        info["rows_kept"] = len(rows)
+        outfits.append(info)
+        kept += rows
+
+    for idx, o in enumerate(BAJA_SOURCES):
+        v = outfits[idx]
+        log(f"  BAJA {o['name']:16s} {v['status']:6s} pages={v['pages']:2d} "
+            f"raw={v['rows_raw']:4d} kept={v['rows_kept']:4d} {v.get('error','')}")
+
+    stale = [v for v in outfits if v["status"] != "ok"]
+    outcome = "landed"
+    if len(stale) == len(BAJA_SOURCES):
+        outcome = "failed"
+    elif stale:
+        outcome = "partial"
+    if unresolved and kept and unresolved > UNRESOLVED_PARTIAL_RATIO * len(kept):
+        outcome = "partial"
+
+    digest = hashlib.sha256("\n".join(
+        "|".join(str(r.get(k, "")) for k in BAJA_CSV_FIELDS if k not in ("src", "note"))
+        for r in sorted(kept, key=lambda r: (r["dep"], int(r["idx"]), norm(str(r["name"]))))
+    ).encode()).hexdigest()[:16]
+
+    if outcome != "failed":
+        write_csv(DATA / "baja_trips.csv", [
+            dict(r, flags="|".join(r.get("flags") or []),
+                 cap="" if r.get("cap") in (None, "") else r["cap"])
+            for r in sorted(kept, key=lambda r: (r["dep"], int(r["idx"])))], BAJA_CSV_FIELDS)
+        write_json(DATA / "baja_sources.json",
+                   {BAJA_SOURCES[i]["slug"]: v for i, v in enumerate(outfits)})
+
+    log(f"baja outcome={outcome} kept={len(kept)} unresolved={unresolved} digest={digest}")
+    return {"outcome": outcome, "rows_kept": len(kept), "unresolved": unresolved,
+            "digest": digest, "html_written": False, "rows": kept, "outfits": outfits,
+            "per_outfit": {BAJA_SOURCES[i]["slug"]: {
+                "status": v["status"], "raw": v["rows_raw"], "kept": v["rows_kept"],
+                "pages": v["pages"], "error": v.get("error", "")}
+                for i, v in enumerate(outfits)}}
+
+
 def run(args) -> int:
     global DATA, HOLD
     if getattr(args, "data", None):
@@ -1049,7 +1486,18 @@ def run(args) -> int:
             lr["outcome"] = "already-landed"
             log(f"already-landed: long-range data unchanged since last run (digest {lr['digest']})")
 
-    # ---- write the page once, both blocks together
+    # ---- Baja outfits (BAJA). Independent of both surfaces above: these trips never unload
+    # in San Diego, so nothing here feeds the Processing Planner.
+    bj: dict = {"outcome": "skipped", "rows_kept": 0, "unresolved": 0, "digest": "",
+                "per_outfit": {}, "html_written": False, "rows": [], "outfits": []}
+    if not getattr(args, "skip_baja", False):
+        bj = run_baja(args, started, time.monotonic() + FETCH_BUDGET_S, html_path)
+        prev_bj_digest = read_json(DATA / "last_run.json", {}).get("baja", {}).get("digest")
+        if bj["outcome"] == "landed" and prev_bj_digest == bj["digest"] and not args.force:
+            bj["outcome"] = "already-landed"
+            log(f"already-landed: baja data unchanged since last run (digest {bj['digest']})")
+
+    # ---- write the page once, all three blocks together
     if not args.dry_run and html_path.exists():
         wrote_md = md["outcome"] not in ("already-landed", "hold", "failed") and \
             write_block(html_path, render_block(kept, as_of, sources))
@@ -1066,6 +1514,16 @@ def run(args) -> int:
             log(f"RAW block written to {html_path.name} ({lr['rows_kept']} rows, as of {as_of})")
             if stamp_readme(html_path.parent / "README.md", as_of, "Last long-range refresh"):
                 log("README long-range freshness line updated")
+        wrote_bj = bj["outcome"] in ("landed", "partial") and \
+            write_block(html_path, render_baja_block(bj["rows"], as_of, bj["outfits"]),
+                        BAJA_MARK_START, BAJA_MARK_END)
+        bj["html_written"] = bool(wrote_bj)
+        if wrote_bj:
+            log(f"BAJA block written to {html_path.name} ({bj['rows_kept']} rows, as of {as_of})")
+            if stamp_readme(html_path.parent / "README.md", as_of, "Last Baja refresh"):
+                log("README Baja freshness line updated")
+        if bj["outcome"] in ("landed", "partial") and not wrote_bj:
+            log(f"NOTE: BAJA markers not found in {html_path} — BAJA untouched")
         if md["outcome"] in ("landed", "partial") and not wrote_md:
             log(f"NOTE: MULTI markers not found in {html_path} — HTML untouched")
         if lr["outcome"] in ("landed", "partial") and not wrote_lr:
@@ -1074,20 +1532,23 @@ def run(args) -> int:
     # The run's outcome is the worse of the two surfaces; that is what the exit code and the
     # scheduled task's status mapping key off.
     rank = {"landed": 0, "already-landed": 0, "skipped": 0, "partial": 2, "hold": 3, "failed": 4}
-    combined = max((md["outcome"], lr["outcome"]), key=lambda o: rank[o])
+    combined = max((md["outcome"], lr["outcome"], bj["outcome"]), key=lambda o: rank[o])
     if rank[combined] == 0:
         combined = "already-landed" if md["outcome"] == "already-landed" and \
-            lr["outcome"] in ("already-landed", "skipped") else "landed"
+            lr["outcome"] in ("already-landed", "skipped") and \
+            bj["outcome"] in ("already-landed", "skipped") else "landed"
 
     lr_out = {k: v for k, v in lr.items() if k not in ("rows", "boats")}
+    bj_out = {k: v for k, v in bj.items() if k not in ("rows", "outfits")}
     summary = {
         "ts": started.isoformat(), "outcome": combined, "dry_run": bool(args.dry_run),
-        "multiday": md, "longrange": lr_out,
+        "multiday": md, "longrange": lr_out, "baja": bj_out,
         # multi-day fields stay at the top level too, so anything reading the older shape works
         **{k: md[k] for k in ("digest", "rows_kept", "rows_carried", "rows_raw",
                               "prev_rows_kept", "per_landing", "html_written")},
     }
-    log(f"outcome={combined} (multi-day {md['outcome']}, long-range {lr['outcome']})")
+    log(f"outcome={combined} (multi-day {md['outcome']}, long-range {lr['outcome']}, "
+        f"baja {bj['outcome']})")
 
     write_json(DATA / "last_run.json", summary)
     with (DATA / "refresh.log").open("a", encoding="utf-8") as fh:
@@ -1098,7 +1559,10 @@ def run(args) -> int:
                                                           for c, v in sources.items()}},
                              "longrange": {"outcome": lr["outcome"], "kept": lr["rows_kept"],
                                            "unresolved": lr["unresolved"],
-                                           "html": lr["html_written"]}}) + "\n")
+                                           "html": lr["html_written"]},
+                             "baja": {"outcome": bj["outcome"], "kept": bj["rows_kept"],
+                                      "unresolved": bj["unresolved"],
+                                      "html": bj["html_written"]}}) + "\n")
     return rank[combined]
 
 
@@ -1111,6 +1575,8 @@ def main(argv=None) -> int:
     ap.add_argument("--data", metavar="DIR", help="data directory (default: ./data)")
     ap.add_argument("--skip-longrange", action="store_true",
                     help="multi-day only; leave the long-range RAW block alone")
+    ap.add_argument("--skip-baja", action="store_true",
+                    help="leave the Baja BAJA block alone")
     return run(ap.parse_args(argv))
 
 

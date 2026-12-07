@@ -1,0 +1,28 @@
+{
+  "bajastar": {
+    "http": [
+      200
+    ],
+    "last_good": "2026-12-07",
+    "name": "Baja Star",
+    "pages": 1,
+    "rows_kept": 32,
+    "rows_raw": 32,
+    "status": "ok"
+  },
+  "cedros": {
+    "cap": 24,
+    "cap_flag": "capObserved",
+    "http": [
+      200,
+      200,
+      200
+    ],
+    "last_good": "2026-12-07",
+    "name": "Cedros w/ Toro",
+    "pages": 3,
+    "rows_kept": 101,
+    "rows_raw": 151,
+    "status": "ok"
+  }
+}

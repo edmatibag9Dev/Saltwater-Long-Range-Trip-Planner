@@ -177,7 +177,92 @@ const lrStale = LR_SOURCES.some(s => !s.as_of || s.status !== "ok" ||
 ok(lrStamp.classList.contains("stamp-warn") === (!LR_AS_OF || !LR_SOURCES.length || lrStale),
    "long-range stale banner state matches the per-boat statuses");
 
-/* ── 8. Processing Calculator rates are cash figures ───────────── */
+/* ── 8. Baja Trips tab ──────────────────────────────────────────
+   Ed's decision, 2026-12-07: a fourth tab, filtered the way Trip Finder is, that never
+   touches the Processing Planner — neither outfit unloads in San Diego (Baja Star fillets
+   and vacuum-seals onboard, Cedros is a lodge on Isla de Cedros). */
+const BAJA = P("BAJA"), BAJA_AS_OF = P("BAJA_AS_OF"), BAJA_SOURCES = P("BAJA_SOURCES"),
+      OUTFITS = P("OUTFITS"), baja = P("baja"), bajaMonths = P("bajaMonths");
+const bajaCsv = parseCSV(fs.readFileSync(path.join(ROOT, "data", "baja_trips.csv"), "utf8"));
+
+ok(Array.isArray(BAJA) && BAJA.length > 0, "BAJA array exists and is not empty");
+ok(BAJA.length === bajaCsv.length, `BAJA has ${BAJA.length} rows, CSV has ${bajaCsv.length}`);
+ok(baja.length === BAJA.length, `every BAJA row built a trip object (${baja.length}/${BAJA.length})`);
+ok(OUTFITS.length === BAJA_SOURCES.length, "OUTFITS and BAJA_SOURCES are the same length");
+ok(OUTFITS.every((o, i) => o.name === BAJA_SOURCES[i].label),
+   "OUTFITS and BAJA_SOURCES stay in the same order — outfitIdx indexes OUTFITS");
+
+const todayIso = new Date().toISOString().slice(0, 10);
+for (const r of BAJA) {
+  const [oi, name, dep, deptime, ret, rettime, days, cap, spots, price, flags] = r;
+  ok(Number.isInteger(oi) && oi >= 0 && oi < OUTFITS.length, `outfitIdx ${oi} indexes OUTFITS`);
+  ok(typeof name === "string" && name.length > 0, `${dep} has a trip name`);
+  ok(/^\d{4}-\d{2}-\d{2}$/.test(dep) && /^\d{4}-\d{2}-\d{2}$/.test(ret) && ret >= dep,
+     `${name} dates ${dep} -> ${ret}`);
+  ok(days > 0, `${name} length ${days} is positive`);
+  ok(Number.isInteger(spots) && spots >= -3, `${name} spots code ${spots} is in range`);
+  ok(deptime === "" || clock(deptime) !== null, `${name} dep time "${deptime}" is blank or a clock time`);
+  ok(rettime === "" || clock(rettime) !== null, `${name} ret time "${rettime}" is blank or a clock time`);
+  ok(Array.isArray(flags), `${name} flags is an array`);
+  ok(ret >= todayIso, `${name} has not already returned (${ret} >= ${todayIso})`);
+}
+
+/* No Baja row may leak into the Processing Planner: its day index is built from trips ∪
+   multi only, and its month list ignores baja entirely. */
+const bajaNames = new Set(baja.map(t => t.name));
+ok(!trips.some(t => bajaNames.has(t.name) && t.price !== undefined && OUTFITS.some(o => o.name === t.boat)),
+   "no Baja outfit appears in the long-range trips array");
+ok(!multi.some(t => OUTFITS.some(o => o.name.toLowerCase() === String(t.boat).toLowerCase())),
+   "no Baja outfit appears in the multi-day array");
+const plannerYms = new Set(plannerMonths);
+ok(OUTFITS.every(o => !BOATS.some(b => b.name === o.name)),
+   "no Baja outfit is also a long-range boat");
+
+/* The tab renders, and the filters behave like Trip Finder's. */
+const bajaTab = doc.getElementById("tab-baja");
+ok(bajaTab !== null, "the Baja Trips tab exists");
+ok(doc.querySelectorAll(".tab").length === 4, "there are four tabs");
+window.eval("switchBajaMonth('" + bajaMonths[0] + "')");
+ok(doc.getElementById("baja-container").innerHTML.length > 0, "the Baja tab renders cards");
+const monthN = baja.filter(t => t.deptYm === bajaMonths[0]).length;
+ok(+doc.getElementById("b-total").textContent === monthN,
+   `trip count ${doc.getElementById("b-total").textContent} matches the month's rows (${monthN})`);
+
+doc.getElementById("b-avail").value = "open";
+window.eval("renderBaja()");
+const openN = baja.filter(t => t.deptYm === bajaMonths[0] &&
+  (t.avail === "open" || t.avail === "low" || t.avail === "ed")).length;
+ok(+doc.getElementById("b-total").textContent === openN,
+   `the availability filter narrows to ${openN} open trips`);
+
+doc.getElementById("b-avail").value = "all";
+doc.getElementById("b-outfit").value = OUTFITS[0].name;
+window.eval("renderBaja()");
+const outfitN = baja.filter(t => t.deptYm === bajaMonths[0] && t.outfit === OUTFITS[0].name).length;
+ok(+doc.getElementById("b-total").textContent === outfitN,
+   `the outfit filter narrows to ${outfitN} ${OUTFITS[0].name} trips`);
+
+window.eval("resetBajaFilters()");
+ok(+doc.getElementById("b-total").textContent === monthN, "Reset restores every trip in the month");
+
+/* Cedros publishes no trip total, so its capacity figure must always say where it came from. */
+for (const t of baja) {
+  if (t.outfit === "Cedros w/ Toro") {
+    ok(t.capObserved || t.capAssumed, `${t.outfit} ${t.deptYm} row declares its capacity basis`);
+  }
+}
+ok(doc.getElementById("baja-assume") !== null, "the capacity-basis note element exists");
+
+const bajaStamp = doc.getElementById("baja-stamp");
+ok(bajaStamp && bajaStamp.textContent.includes(BAJA_AS_OF), "Baja stamp shows its snapshot date");
+ok(bajaStamp && bajaStamp.textContent.includes("not part of the Processing Planner"),
+   "Baja stamp says it is out of the Processing Planner");
+const bajaStale = BAJA_SOURCES.some(s => !s.as_of || s.status !== "ok" ||
+  (Date.now() - new Date(s.as_of + "T12:00:00")) / 86400000 > 14);
+ok(bajaStamp.classList.contains("stamp-warn") === (!BAJA_AS_OF || !BAJA_SOURCES.length || bajaStale),
+   "Baja stale banner state matches the per-outfit statuses");
+
+/* ── 9. Processing Calculator rates are cash figures ───────────── */
 /* calcQuotes adds each processor's ccFee on top, so a stored rate must never be a value
    from a published credit-card column or the fee is applied twice. */
 const PROCESSORS = P("PROCESSORS");

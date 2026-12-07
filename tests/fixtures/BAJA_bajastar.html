@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>Baja Star Sportfishing - Reservation System</title>
+
+  <link rel="apple-touch-icon" sizes="57x57" href="/sales/assets/img/icons/apple-icon-57x57.png">
+  <link rel="apple-touch-icon" sizes="60x60" href="/sales/assets/img/icons/apple-icon-60x60.png">
+  <link rel="apple-touch-icon" sizes="72x72" href="/sales/assets/img/icons/apple-icon-72x72.png">
+  <link rel="apple-touch-icon" sizes="76x76" href="/sales/assets/img/icons/apple-icon-76x76.png">
+  <link rel="apple-touch-icon" sizes="114x114" href="/sales/assets/img/icons/apple-icon-114x114.png">
+  <link rel="apple-touch-icon" sizes="120x120" href="/sales/assets/img/icons/apple-icon-120x120.png">
+  <link rel="apple-touch-icon" sizes="144x144" href="/sales/assets/img/icons/apple-icon-144x144.png">
+  <link rel="apple-touch-icon" sizes="152x152" href="/sales/assets/img/icons/apple-icon-152x152.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/sales/assets/img/icons/apple-icon-180x180.png">
+  <link rel="icon" type="image/png" sizes="192x192"  href="/sales/assets/img/icons/android-icon-192x192.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/sales/assets/img/icons/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="96x96" href="/sales/assets/img/icons/favicon-96x96.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/sales/assets/img/icons/favicon-16x16.png">
+  <link rel="manifest" href="/sales/assets/img/icons/manifest.json">
+  <meta name="msapplication-TileColor" content="#082141">
+  <meta name="msapplication-TileImage" content="/sales/assets/img/icons/ms-icon-144x144.png">
+  <meta name="theme-color" content="#082141">
+
+  <link href="/sales/assets/img/apple-touch-icon.png" rel="apple-touch-icon">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Zalando+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+
+  <link href="/sales/assets/vendor/animate.css/animate.min.css" rel="stylesheet">
+  <link href="/sales/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="/sales/assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="/sales/assets/vendor/swiper/swiper-bundle.min.css" rel="stylesheet">
+
+  <link href="/sales/assets/css/style.css?v=22" rel="stylesheet">
+
+  <link href="/sales/fontawesome/css/font-awesome.min.css" rel="stylesheet" type="text/css">
+  <link href="/sales/css/schedule.css?v=20260703" rel="stylesheet" type="text/css">
+  <link href="/sales/css/style-dev.css?v=20260924b" rel="stylesheet" type="text/css">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.6.0/css/bootstrap-datepicker3.css" rel="stylesheet" type="text/css">
+  <script src="/sales/js/jquery-3.7.1.min.js"></script>
+  <nav class="navbar navbar-light bs-navbar navbar-expand-lg py-2 fixed-top">
+    <div class="container">
+      <a class="navbar-brand text-brand" href="https://bajastarsportfishing.com/"><img src="/sales/images/baja_star_logo.png" alt="Baja Star Sportfishing Logo" class="img-fluid nav-logo"></a>
+
+      <a href="https://bajastarsportfishing.com/">
+        <button type="button" class="btn btn-b-n">&larr; Back to Home</button>
+      </a>
+    </div>
+  </nav>
+
+  <main id="main">
+    <section class="intro-single">
+      <div class="container">
+<br><div class='row'>
+<div class='row'>
+<div class='col-12 text-center'>
+<label>Manage your account:</label> <a href='usersignin.php?action=profile' class='btn btn-secondary'>Login.</a><br><br></div>
+<br><br>
+<div class="col-12">
+		<table class="scale-table">
+			<tbody>
+				<tr>
+					<td colspan="2" class="scale-title">Baja Star Sportfishing Schedule</td>
+				</tr>
+				<tr>
+					<td class="scale-head" width="5%"><img src="/sales/images/bug_null.png" alt="trip active" /></td>
+					<td class="scale-head" width="95%">
+						<div class="row">
+							<div class="col-lg-3 col-md-6 col-12 trip-info-head"><span class='lbl'></span></div>
+							<div class="col-lg-2 col-md-6 col-12 trip-depart-head"><span class='lbl'></span></div>
+							<div class="col-lg-2 col-md-6 col-12 trip-return-head"><span class='lbl'></span></div>
+							<div class="col-lg-1 col-md-4 col-12 trip-load-head"><span class='lbl'></span></div>
+							<div class="col-lg-2 col-md-4 col-12 trip-price-head"><span class='lbl'></span></div>
+							<div class="col-lg-2 col-md-4 col-12 trip-spots-head"><span class='lbl'></span></div>
+						</div>
+					</td>
+				</tr>				<tr>
+					<td rowspan="2" class="scale-data scale-dark trip-cell" data-trip-id="1090757">
+						<strong class='trip-num'></strong><a href="usersignin.php?trip_id=1090757" class="myButton_lite" id="trip-1090757-btn"></a>
+					</td>
+					<td class="scale-data scale-dark trip-cell" data-trip-id="1090757">
+						<div class="row">
+							<div class="col-lg-3 col-md-12 col-12 trip-info"><span class='lbl'></span>
+							<strong>Baja Star</strong><br>
+							BIG FISH HUNT OPEN CHARTER<br>
+5.5 Day
+							<hr class='trip-info-break d-lg-none'>
+							</div>
+							<div class="col-lg-2 col-md-6 col-12 trip-depart"><span class='lbl'></span>Fri. 12-11-2026<br class='d-none d-lg-block'>11:00 AM</div>
+							<div class="col-lg-2 col-md-6 col-12 trip-return"><span class='lbl'></span>Thu. 12-17-2026<br class='d-none d-lg-block'>6:00 AM</div>
+							<div class="col-lg-1 col-md-4 col-4 trip-load"><span class='lbl'></span>12</div>
+							<div class="col-lg-2 col-md-4 col-4 trip-price"><span class='lbl'></span><b>$3,750</b></div>
+							<div class="col-lg-2 col-md-4 col-4 trip-spots"><span class='lbl'></span><span class='font_green13'>5</span></div>
+						</div>
+					</td>
+				</tr>                                <tr>
+                                        <td class="scale-group scale-dark trip-cell" data-trip-id="1090757">
+                                                <div class="trip-comments"><i>5.5 DAY BIG FISH HUNT FROM ENSENADA. TARGETING YFT, WAHOO, DORADO AND MORE! INCLUDES COMP TRANSPORTATION FROM SAN DIEGO, MEALS, BUNK ACCOMMODATIONS WITH BEDDING, 50# OF FISH PROCESSING PER PERSON AND MEXICAN FISHING LICENSE IF NEEDED.</i></div>
+                                        </td>
+                                </tr>				<tr>
+					<td class="scale-data scale-light trip-cell" data-trip-id="1080650">
+						<strong class='trip-num'></strong><span data-phone-number="" class="fa fa-lg fa-phone call-btn" id="trip-1080650-btn"></span>
+					</td>
+					<td class="scale-data scale-light trip-cell" data-trip-id="1080650">
+						<div class="row">
+							<div class="col-lg-3 col-md-12 col-12 trip-info"><span class='lbl'></span>
+							<strong>Baja Star</strong><br>
+							CALSTAR CHARTER<br>
+4.5 Day
+							<hr class='trip-info-break d-lg-none'>
+							</div>
+							<div class="col-lg-2 col-md-6 col-12 trip-depart"><span class='lbl'></span>Thu. 1-7-2027<br class='d-none d-lg-block'>6:00 PM</div>
+							<div class="col-lg-2 col-md-6 col-12 trip-return"><span class='lbl'></span>Tue. 1-12-2027<br class='d-none d-lg-block'>7:00 AM</div>
+							<div class="col-lg-1 col-md-4 col-4 trip-load"><span class='lbl'></span>12</div>
+							<div class="col-lg-2 col-md-4 col-4 trip-price"><span class='lbl'></span>-</div>
+							<div class="col-lg-2 col-md-4 col-4 trip-spots"><span class='lbl'></span><span class='trip_full'>FULL</span></div>
+						</div>
+					</td>
+				</tr>				<tr>
+					<td class="scale-data scale-dark trip-cell" data-trip-id="1080660">
+						<strong class='trip-num'></strong><span data-phone-number="" class="fa fa-lg fa-phone call-btn" id="trip-1080660-btn"></span>
+					</td>
+					<td class="scale-data scale-dark trip-cell" data-trip-id="1080660">
+						<div class="row">
+							<div class="col-lg-3 col-md-12 col-12 trip-info"><span class='lbl'></span>
+							<strong>Baja Star</strong><br>
+							LARRY BROWN PRIVATE CHARTER 
+ROUNDTRIP CABO<br>
+5.5 Day
+							<hr class='trip-info-break d-lg-none'>
+							</div>
+							<div class="col-lg-2 col-md-6 col-12 trip-depart"><span class='lbl'></span>Wed. 1-13-2027<br class='d-none d-lg-block'>6:00 AM</div>
+							<div class="col-lg-2 col-md-6 col-12 trip-return"><span class='lbl'></span>Tue. 1-19-2027<br class='d-none d-lg-block'>6:00 PM</div>
+							<div class="col-lg-1 col-md-4 col-4 trip-load"><span class='lbl'></span>10</div>
+							<div class="col-lg-2 col-md-4 col-4 trip-price"><span class='lbl'></span><b>$4,000</b></div>
+							<div class="col-lg-2 col-md-4 col-4 trip-spots"><span class='lbl'></span><span class='trip_full'>FULL</span></div>
+						</div>
+					</td>
+				</tr>				<tr>
+					<td rowspan="2" class="scale-data scale-light trip-cell" data-trip-id="1080656">
+						<strong class='trip-num'></strong><span data-phone-number="" class="fa fa-lg fa-phone call-btn" id="trip-1080656-btn"></span>
+					</td>
+					<td class="scale-data scale-light trip-cell" data-trip-id="1080656">
+						<div class="row">
+							<div class="col-lg-3 col-md-12 col-12 trip-info"><span class='lbl'></span>
+							<strong>Baja Star</strong><br>
+							JOSHUA &amp; PATRICK'S CHARTER
+ROUNDTRIP CABO
+<br>
+5.5 Day
+							<hr class='trip-info-break d-lg-none'>
+							</div>
+							<div class="col-lg-2 col-md-6 col-12 trip-depart"><span class='lbl'></span>Thu. 1-21-2027<br class='d-none d-lg-block'>6:00 PM</div>
+							<div class="col-lg-2 col-md-6 col-12 trip-return"><span class='lbl'></span>Wed. 1-27-2027<br class='d-none d-lg-block'>6:00 AM</div>
+							<div class="col-lg-1 col-md-4 col-4 trip-load"><span class='lbl'></span>11</div>
+							<div class="col-lg-2 col-md-4 col-4 trip-price"><span class='lbl'></span><b>$3,240</b></div>
+							<div class="col-lg-2 col-md-4 col-4 trip-spots"><span class='lbl'></span><span class='trip_full'>FULL</span></div>
+						</div>
+					</td>
+				</tr>                                <tr>
+                                        <td class="scale-group scale-light trip-cell" data-trip-id="1080656">
+                                                <div class="trip-comments"><i>ROUNTRIP CABO PRIVATE CHARTER</i></div>
+                                        </td>
+                                </tr>				<tr>
+					<td class="scale-data scale-dark trip-cell" data-trip-id="1080657">
+						<strong class='trip-num'></strong><a href="usersignin.php?trip_id=1080657" class="myButton_lite" id="trip-1080657-btn"></a>
+					</td>
+					<td class="scale-data scale-dark trip-cell" data-trip-id="1080657">
+						<div class="row">
+							<div class="col-lg-3 col-md-12 col-12 trip-info"><span class='lbl'></span>
+							<strong>Baja Star</strong><br>
+							ROUNTRIP LORETO OPEN CHARTER<br>
+3.5 Day
+							<hr class='trip-info-break d-lg-none'>
+							</div>
+							<div class="col-lg-2 col-md-6 col-12 trip-depart"><span class='lbl'></span>Sun. 1-31-2027<br class='d-none d-lg-block'>6:00 PM</div>
+							<div class="col-lg-2 col-md-6 col-12 trip-return"><span class='lbl'></span>Thu. 2-4-2027<br class='d-none d-lg-block'>6:00 AM</div>
+							<div class="col-lg-1 col-md-4 col-4 trip-load"><span class='lbl'></span>12</div>
+							<div class="col-lg-2 col-md-4 col-4 trip-price"><span class='lbl'></span><b>$2,160</b></div>
+							<div class="col-lg-2 col-md-4 col-4 trip-spots"><span class='lbl'></span><span class='font_green13'>12</span></div>
+						</div>
+					</td>
+				</tr>				<tr>
+					<td rowspan="2" class="scale-data scale-light trip-cell" data-trip-id="1080658">
+						<strong class='trip-num'></strong><a href="usersignin.php?trip_id=1080658" class="myButton_lite" id="trip-1080658-btn"></a>
+					</td>
+					<td class="scale-data scale-light trip-cell" data-trip-id="1080658">
+						<div class="row">
+							<div class="col-lg-3 col-md-12 col-12 trip-info"><span class='lbl'></span>
+							<strong>Baja Star</strong><br>
+							ROUNDTRIP LORETO OPEN CHARTER<br>
+2.5 Day
+							<hr class='trip-info-break d-lg-none'>
+							</div>
+							<div class="col-lg-2 col-md-6 col-12 trip-depart"><span class='lbl'></span>Sun. 2-7-2027<br class='d-none d-lg-block'>6:00 PM</div>
+							<div class="col-lg-2 col-md-6 col-12 trip-return"><span class='lbl'></span>Wed. 2-10-2027<br class='d-none d-lg-block'>6:00 AM</div>
+							<div class="col-lg-1 col-md-4 col-4 trip-load"><span class='lbl'></span>12</div>
+							<div class="col-lg-2 col-md-4 col-4 trip-price"><span class='lbl'></span><b>$1,620</b></div>
+							<div class="col-lg-2 col-md-4 col-4 trip-spots"><span class='lbl'></span><span class='font_green13'>12</span></div>
+						</div>
+					</td>
+				</tr>                                <tr>
+                                        <td class="scale-group scale-light trip-cell" data-trip-id="1080658">
+                                                <div class="trip-comments"><i>ROUNDTRIP LORETO</i></div>
+                                        </td>
+                                </tr>				<tr>
+					<td class="scale-data scale-dark trip-cell" data-trip-id="1080659">
+						<strong class='trip-num'></strong><a href="usersignin.php?trip_id=1080659" class="myButton_lite" id="trip-1080659-btn"></a>
+					</td>
+					<td class="scale-data scale-dark trip-cell" data-trip-id="1080659">
+						<div class="row">
+							<div class="col-lg-3 col-md-12 col-12 trip-info"><span class='lbl'></span>
+							<strong>Baja Star</strong><br>
+							EXTENDED ROUNDTRIP LORETO OPEN CHARTER<br>
+5.5 Day
+							<hr class='trip-info-break d-lg-none'>
+							</div>
+							<div class="col-lg-2 col-md-6 col-12 trip-depart"><span class='lbl'></span>Sat. 2-13-2027<br class='d-none d-lg-block'>6:00 AM</div>
+							<div class="col-lg-2 col-md-6 col-12 trip-return"><span class='lbl'></span>Fri. 2-19-2027<br class='d-none d-lg-block'>6:00 PM</div>
+							<div class="col-lg-1 col-md-4 col-4 trip-load"><span class='lbl'></span>12</div>
+							<div class="col-lg-2 col-md-4 col-4 trip-price"><span class='lbl'></span><b>$3,240</b></div>
+							<div class="col-lg-2 col-md-4 col-4 trip-spots"><span class='lbl'></span><span class='font_green13'>12</span></div>
+						</div>
+					</td>
+				</tr>				<tr>
+					<td class="scale-data scale-light trip-cell" data-trip-id="1080662">
+						<strong class='trip-num'></strong><a href="usersignin.php?trip_id=1080662" class="myButton_lite" id="trip-1080662-btn"></a>
+					</td>
+					<td class="scale-data scale-light trip-cell" data-trip-id="1080662">
+						<div class="row">
+							<div class="col-lg-3 col-md-12 col-12 trip-info"><span class='lbl'></span>
+							<strong>Baja Star</strong><br>
+							ROUNDTRIP LORETO OPEN CHARTER<br>
+3.5 Day
+							<hr class='trip-info-break d-lg-none'>
+							</div>
+							<div class="col-lg-2 col-md-6 col-12 trip-depart"><span class='lbl'></span>Mon. 2-22-2027<br class='d-none d-lg-block'>6:00 AM</div>
+							<div class="col-lg-2 col-md-6 col-12 trip-return"><span class='lbl'></span>Fri. 2-26-2027<br class='d-none d-lg-block'>6:00 PM</div>
+							<div class="col-lg-1 col-md-4 col-4 trip-load"><span class='lbl'></span>12</div>
+							<div class="col-lg-2 col-md-4 col-4 trip-price"><span class='lbl'></span><b>$2,160</b></div>
+							<div class="col-lg-2 col-md-4 col-4 trip-spots"><span class='lbl'></span><span class='font_green13'>12</span></div>
+						</div>
+					</td>
+				</tr>				<tr>
+					<td class="scale-data scale-dark trip-cell" data-trip-id="1080663">
+						<strong class='trip-num'></strong><a href="usersignin.php?trip_id=1080663" class="myButton_lite" id="trip-1080663-btn"></a>
+					</td>
+					<td class="scale-data scale-dark trip-cell" data-trip-id="1080663">
+						<div class="row">
+							<div class="col-lg-3 col-md-12 col-12 trip-info"><span class='lbl'></span>
+							<strong>Baja Star</strong><br>
+							ROUNDTRIP LORETO OPEN CHARTER<br>
+2.5 Day
+							<hr class='trip-info-break d-lg-none'>
+							</div>
+							<div class="col-lg-2 col-md-6 col-12 trip-depart"><span class='lbl'></span>Mon. 3-1-2027<br class='d-none d-lg-block'>6:00 PM</div>
+							<div class="col-lg-2 col-md-6 col-12 trip-return"><span class='lbl'></span>Thu. 3-4-2027<br class='d-none d-lg-block'>6:00 AM</div>
+							<div class="col-lg-1 col-md-4 col-4 trip-load"><span class='lbl'></span>12</div>
+							<div class="col-lg-2 col-md-4 col-4 trip-price"><span class='lbl'></span><b>$1,620</b></div>
+							<div class="col-lg-2 col-md-4 col-4 trip-spots"><span class='lbl'></span><span class='font_green13'>12</span></div>
+						</div>
+					</td>
+				</tr>				<tr>
+					<td class="scale-data scale-light trip-cell" data-trip-id="1080664">
+						<strong class='trip-num'></strong><a href="usersignin.php?trip_id=1080664" class="myButton_lite" id="trip-1080664-btn"></a>
+					</td>
+					<td class="scale-data scale-light trip-cell" data-trip-id="1080664">
+						<div class="row">
+							<div class="col-lg-3 col-md-12 col-12 trip-info"><span class='lbl'></span>
+							<strong>Baja Star</strong><br>
+							EXTENDED ROUNDTRIP LORETO OPEN CHARTER<br>
+5.5 Day
+							<hr class='trip-info-break d-lg-none'>
+							</div>
+							<div class="col-lg-2 col-md-6 col-12 trip-depart"><span class='lbl'></span>Sun. 3-7-2027<br class='d-none d-lg-block'>6:00 PM</div>
+							<div class="col-lg-2 col-md-6 col-12 trip-return"><span class='lbl'></span>Sat. 3-13-2027<br class='d-none d-lg-block'>6:00 AM</div>
+							<div class="col-lg-1 col-md-4 col-4 trip-load"><span class='lbl'></span>12</div>
+							<div class="col-lg-2 col-md-4 col-4 trip-price"><span class='lbl'></span><b>$3,240</b></div>
+							<div class="col-lg-2 col-md-4 col-4 trip-spots"><span class='lbl'></span><span class='font_green13'>12</span></div>
+						</div>
+					</td>
+				</tr>				<tr>
+					<td class="scale-data scale-dark trip-cell" data-trip-id="1080665">
+						<strong class='trip-num'></strong><span data-phone-number="" class="fa fa-lg fa-phone call-btn" id="trip-1080665-btn"></span>
+					</td>
+					<td class="scale-data scale-dark trip-cell" data-trip-id="1080665">
+						<div class="row">
+							<div class="col-lg-3 col-md-12 col-12 trip-info"><span class='lbl'></span>
+							<strong>Baja Star</strong><br>
+							ANDREW HAMPTON CHARTER<br>
+3.5 Day
+							<hr class='trip-info-break d-lg-none'>
+							</div>
+							<div class="col-lg-2 col-md-6 col-12 trip-depart"><span class='lbl'></span>Thu. 3-18-2027<br class='d-none d-lg-block'>6:00 PM</div>
+							<div class="col-lg-2 col-md-6 col-12 trip-return"><span class='lbl'></span>Mon. 3-22-2027<br class='d-none d-lg-block'>6:00 AM</div>
+							<div class="col-lg-1 col-md-4 col-4 trip-load"><span class='lbl'></span>12</div>
+							<div class="col-lg-2 col-md-4 col-4 trip-price"><span class='lbl'></span><b>$2,160</b></div>
+							<div class="col-lg-2 col-md-4 col-4 trip-spots"><span class='lbl'></span><span class='trip_full'>FULL</span></div>
+						</div>
+					</td>
+				</tr>				<tr>
+					<td rowspan="2" class="scale-data scale-light trip-cell" data-trip-id="1080666">
+						<strong class='trip-num'></strong><span data-phone-number="" class="fa fa-lg fa-phone call-btn" id="trip-1080666-btn"></span>
+					</td>
+					<td class="scale-data scale-light trip-cell" data-trip-id="1080666">
+						<div class="row">
+							<div class="col-lg-3 col-md-12 col-12 trip-info"><span class='lbl'></span>
+							<strong>Baja Star</strong><br>
+							BIG TAIL PRIVATE CHARTER<br>
+2.5 Day
+							<hr class='trip-info-break d-lg-none'>
+							</div>
+							<div class="col-lg-2 col-md-6 col-12 trip-depart"><span class='lbl'></span>Wed. 3-24-2027<br class='d-none d-lg-block'>6:00 PM</div>
+							<div class="col-lg-2 col-md-6 col-12 trip-return"><span class='lbl'></span>Sat. 3-27-2027<br class='d-none d-lg-block'>6:00 AM</div>
+							<div class="col-lg-1 col-md-4 col-4 trip-load"><span class='lbl'></span>12</div>
+							<div class="col-lg-2 col-md-4 col-4 trip-price"><span class='lbl'></span><b>$1,620</b></div>
+							<div class="col-lg-2 col-md-4 col-4 trip-spots"><span class='lbl'></span><span class='trip_full'>CALL</span></div>
+						</div>
+					</td>
+				</tr>                                <tr>
+                                        <td class="scale-group scale-light trip-cell" data-trip-id="1080666">
+                                                <div class="trip-comments"><i>This is a 2.5 day trip from Loreto.</i></div>
+                                        </td>
+                                </tr>				<tr>
+					<td class="scale-data scale-dark trip-cell" data-trip-id="1080667">
+						<strong class='trip-num'></strong><a href="usersignin.php?trip_id=1080667" class="myButton_lite" id="trip-1080667-btn"></a>
+					</td>
+					<td class="scale-data scale-dark trip-cell" data-trip-id="1080667">
+						<div class="row">
+							<div class="col-lg-3 col-md-12 col-12 trip-info"><span class='lbl'></span>
+							<strong>Baja Star</strong><br>
+							ROUNTRIP LORETO OPEN CHARTER<br>
+3.5 Day
+							<hr class='trip-info-break d-lg-none'>
+							</div>
+							<div class="col-lg-2 col-md-6 col-12 trip-depart"><span class='lbl'></span>Mon. 3-29-2027<br class='d-none d-lg-block'>6:00 PM</div>
+							<div class="col-lg-2 col-md-6 col-12 trip-return"><span class='lbl'></span>Fri. 4-2-2027<br class='d-none d-lg-block'>6:00 AM</div>
+							<div class="col-lg-1 col-md-4 col-4 trip-load"><span class='lbl'></span>12</div>
+							<div class="col-lg-2 col-md-4 col-4 trip-price"><span class='lbl'></span><b>$2,160</b></div>
+							<div class="col-lg-2 col-md-4 col-4 trip-spots"><span class='lbl'></span><span class='font_green13'>12</span></div>
+						</div>
+					</td>
+				</tr>				<tr>
+					<td class="scale-data scale-light trip-cell" data-trip-id="1080668">
+						<strong class='trip-num'></strong><a href="usersignin.php?trip_id=1080668" class="myButton_lite" id="trip-1080668-btn"></a>
+					</td>
+					<td class="scale-data scale-light trip-cell" data-trip-id="1080668">
+						<div class="row">
+							<div class="col-lg-3 col-md-12 col-12 trip-info"><span class='lbl'></span>
+							<strong>Baja Star</strong><br>
+							ROUNTRIP LORETO OPEN CHARTER<br>
+2.5 Day
+							<hr class='trip-info-break d-lg-none'>
+							</div>
+							<div class="col-lg-2 col-md-6 col-12 trip-depart"><span class='lbl'></span>Mon. 4-5-2027<br class='d-none d-lg-block'>6:00 PM</div>
+							<div class="col-lg-2 col-md-6 col-12 trip-return"><span class='lbl'></span>Thu. 4-8-2027<br class='d-none d-lg-block'>6:00 AM</div>
+							<div class="col-lg-1 col-md-4 col-4 trip-load"><span class='lbl'></span>12</div>
+							<div class="col-lg-2 col-md-4 col-4 trip-price"><span class='lbl'></span><b>$1,620</b></div>
+							<div class="col-lg-2 col-md-4 col-4 trip-spots"><span class='lbl'></span><span class='font_green13'>12</span></div>
+						</div>
+					</td>
+				</tr>				<tr>
+					<td class="scale-data scale-dark trip-cell" data-trip-id="1080669">
+						<strong class='trip-num'></strong><a href="usersignin.php?trip_id=1080669" class="myButton_lite" id="trip-1080669-btn"></a>
+					</td>
+					<td class="scale-data scale-dark trip-cell" data-trip-id="1080669">
+						<div class="row">
+							<div class="col-lg-3 col-md-12 col-12 trip-info"><span class='lbl'></span>
+							<strong>Baja Star</strong><br>
+							EXTENDED ROUNDTRIP LORETO OPEN CHARTER<br>
+5.5 Day
+							<hr class='trip-info-break d-lg-none'>
+							</div>
+							<div class="col-lg-2 col-md-6 col-12 trip-depart"><span class='lbl'></span>Sun. 4-11-2027<br class='d-none d-lg-block'>6:00 PM</div>
+							<div class="col-lg-2 col-md-6 col-12 trip-return"><span class='lbl'></span>Sat. 4-17-2027<br class='d-none d-lg-block'>6:00 AM</div>
+							<div class="col-lg-1 col-md-4 col-4 trip-load"><span class='lbl'></span>12</div>
+							<div class="col-lg-2 col-md-4 col-4 trip-price"><span class='lbl'></span><b>$3,240</b></div>
+							<div class="col-lg-2 col-md-4 col-4 trip-spots"><span class='lbl'></span><span class='font_green13'>12</span></div>
+						</div>
+					</td>
+				</tr>				<tr>
+					<td class="scale-data scale-light trip-cell" data-trip-id="1080670">
+						<strong class='trip-num'></strong><a href="usersignin.php?trip_id=1080670" class="myButton_lite" id="trip-1080670-btn"></a>
+					</td>
+					<td class="scale-data scale-light trip-cell" data-trip-id="1080670">
+						<div class="row">
+							<div class="col-lg-3 col-md-12 col-12 trip-info"><span class='lbl'></span>
+							<strong>Baja Star</strong><br>
+							ROUNDTRIP LORETO OPEN CHARTER<br>
+3.5 Day
+							<hr class='trip-info-break d-lg-none'>
+							</div>
+							<div class="col-lg-2 col-md-6 col-12 trip-depart"><span class='lbl'></span>Tue. 4-20-2027<br class='d-none d-lg-block'>6:00 PM</div>
+							<div class="col-lg-2 col-md-6 col-12 trip-return"><span class='lbl'></span>Sat. 4-24-2027<br class='d-none d-lg-block'>6:00 AM</div>
+							<div class="col-lg-1 col-md-4 col-4 trip-load"><span class='lbl'></span>12</div>
+							<div class="col-lg-2 col-md-4 col-4 trip-price"><span class='lbl'></span><b>$2,160</b></div>
+							<div class="col-lg-2 col-md-4 col-4 trip-spots"><span class='lbl'></span><span class='font_green13'>12</span></div>
+						</div>
+					</td>
+				</tr>				<tr>
+					<td class="scale-data scale-dark trip-cell" data-trip-id="1080671">
+						<strong class='trip-num'></strong><a href="usersignin.php?trip_id=1080671" class="myButton_lite" id="trip-1080671-btn"></a>
+					</td>
+					<td class="scale-data scale-dark trip-cell" data-trip-id="1080671">
+						<div class="row">
+							<div class="col-lg-3 col-md-12 col-12 trip-info"><span class='lbl'></span>
+							<strong>Baja Star</strong><br>
+							ROUNDTRIP LORETO OPEN CHARTER<br>
+2.5 Day
+							<hr class='trip-info-break d-lg-none'>
+							</div>
+							<div class="col-lg-2 col-md-6 col-12 trip-depart"><span class='lbl'></span>Tue. 4-27-2027<br class='d-none d-lg-block'>6:00 PM</div>
+							<div class="col-lg-2 col-md-6 col-12 trip-return"><span class='lbl'></span>Fri. 4-30-2027<br class='d-none d-lg-block'>6:00 AM</div>
+							<div class="col-lg-1 col-md-4 col-4 trip-load"><span class='lbl'></span>12</div>
+							<div class="col-lg-2 col-md-4 col-4 trip-price"><span class='lbl'></span><b>$1,620</b></div>
+							<div class="col-lg-2 col-md-4 col-4 trip-spots"><span class='lbl'></span><span class='font_green13'>12</span></div>
+						</div>
+					</td>
+				</tr>				<tr>
+					<td class="scale-data scale-light trip-cell" data-trip-id="1080672">
+						<strong class='trip-num'></strong><a href="usersignin.php?trip_id=1080672" class="myButton_lite" id="trip-1080672-btn"></a>
+					</td>
+					<td class="scale-data scale-light trip-cell" data-trip-id="1080672">
+						<div class="row">
+							<div class="col-lg-3 col-md-12 col-12 trip-info"><span class='lbl'></span>
+							<strong>Baja Star</strong><br>
+							EXTENDED ROUNDTRIP LORETO OPEN CHARTER<br>
+5.5 Day
+							<hr class='trip-info-break d-lg-none'>
+							</div>
+							<div class="col-lg-2 col-md-6 col-12 trip-depart"><span class='lbl'></span>Mon. 5-3-2027<br class='d-none d-lg-block'>6:00 PM</div>
+							<div class="col-lg-2 col-md-6 col-12 trip-return"><span class='lbl'></span>Sun. 5-9-2027<br class='d-none d-lg-block'>6:00 AM</div>
+							<div class="col-lg-1 col-md-4 col-4 trip-load"><span class='lbl'></span>12</div>
+							<div class="col-lg-2 col-md-4 col-4 trip-price"><span class='lbl'></span><b>$3,240</b></div>
+							<div class="col-lg-2 col-md-4 col-4 trip-spots"><span class='lbl'></span><span class='font_green13'>12</span></div>
+						</div>
+					</td>
+				</tr>				<tr>
+					<td class="scale-data scale-dark trip-cell" data-trip-id="1080674">
+						<strong class='trip-num'></strong><span data-phone-number="" class="fa fa-lg fa-phone call-btn" id="trip-1080674-btn"></span>
+					</td>
+					<td class="scale-data scale-dark trip-cell" data-trip-id="1080674">
+						<div class="row">
+							<div class="col-lg-3 col-md-12 col-12 trip-info"><span class='lbl'></span>
+							<strong>Baja Star</strong><br>
+							IZORLINE CHARTER<br>
+3.5 Day
+							<hr class='trip-info-break d-lg-none'>
+							</div>
+							<div class="col-lg-2 col-md-6 col-12 trip-depart"><span class='lbl'></span>Wed. 5-12-2027<br class='d-none d-lg-block'>6:00 PM</div>
+							<div class="col-lg-2 col-md-6 col-12 trip-return"><span class='lbl'></span>Sun. 5-16-2027<br class='d-none d-lg-block'>6:00 AM</div>
+							<div class="col-lg-1 col-md-4 col-4 trip-load"><span class='lbl'></span>12</div>
+							<div class="col-lg-2 col-md-4 col-4 trip-price"><span class='lbl'></span><b>$2,160</b></div>
+							<div class="col-lg-2 col-md-4 col-4 trip-spots"><span class='lbl'></span><span class='trip_full'>FULL</span></div>
+						</div>
+					</td>
+				</tr>				<tr>
+					<td rowspan="2" class="scale-data scale-light trip-cell" data-trip-id="1080653">
+						<strong class='trip-num'></strong><a href="usersignin.php?trip_id=1080653" class="myButton_lite" id="trip-1080653-btn"></a>
+					</td>
+					<td class="scale-data scale-light trip-cell" data-trip-id="1080653">
+						<div class="row">
+							<div class="col-lg-3 col-md-12 col-12 trip-info"><span class='lbl'></span>
+							<strong>Baja Star</strong><br>
+							ROUNTRIP LORETO <br>
+3.5 Day
+							<hr class='trip-info-break d-lg-none'>
+							</div>
+							<div class="col-lg-2 col-md-6 col-12 trip-depart"><span class='lbl'></span>Tue. 5-18-2027<br class='d-none d-lg-block'>6:00 PM</div>
+							<div class="col-lg-2 col-md-6 col-12 trip-return"><span class='lbl'></span>Sat. 5-22-2027<br class='d-none d-lg-block'>7:00 AM</div>
+							<div class="col-lg-1 col-md-4 col-4 trip-load"><span class='lbl'></span>12</div>
+							<div class="col-lg-2 col-md-4 col-4 trip-price"><span class='lbl'></span><b>$2,160</b></div>
+							<div class="col-lg-2 col-md-4 col-4 trip-spots"><span class='lbl'></span><span class='font_green13'>5</span></div>
+						</div>
+					</td>
+				</tr>                                <tr>
+                                        <td class="scale-group scale-light trip-cell" data-trip-id="1080653">
+                                                <div class="trip-comments"><i>3.5 DAY OPEN CHARTER
+ROUNDTRIP LORETO</i></div>
+                                        </td>
+                                </tr>				<tr>
+					<td rowspan="2" class="scale-data scale-dark trip-cell" data-trip-id="1080652">
+						<strong class='trip-num'></strong><span data-phone-number="" class="fa fa-lg fa-phone call-btn" id="trip-1080652-btn"></span>
+					</td>
+					<td class="scale-data scale-dark trip-cell" data-trip-id="1080652">
+						<div class="row">
+							<div class="col-lg-3 col-md-12 col-12 trip-info"><span class='lbl'></span>
+							<strong>Baja Star</strong><br>
+							FAST EDDIE CHARTER<br>
+5.5 Day
+							<hr class='trip-info-break d-lg-none'>
+							</div>
+							<div class="col-lg-2 col-md-6 col-12 trip-depart"><span class='lbl'></span>Thu. 5-27-2027<br class='d-none d-lg-block'>6:00 PM</div>
+							<div class="col-lg-2 col-md-6 col-12 trip-return"><span class='lbl'></span>Wed. 6-2-2027<br class='d-none d-lg-block'>7:00 AM</div>
+							<div class="col-lg-1 col-md-4 col-4 trip-load"><span class='lbl'></span>12</div>
+							<div class="col-lg-2 col-md-4 col-4 trip-price"><span class='lbl'></span><b>$3,240</b></div>
+							<div class="col-lg-2 col-md-4 col-4 trip-spots"><span class='lbl'></span><span class='trip_full'>FULL</span></div>
+						</div>
+					</td>
+				</tr>                                <tr>
+                                        <td class="scale-group scale-dark trip-cell" data-trip-id="1080652">
+                                                <div class="trip-comments"><i>FAST EDDIE CHARTER
+LORETO/LORETO</i></div>
+                                        </td>
+                                </tr>				<tr>
+					<td class="scale-data scale-light trip-cell" data-trip-id="1080675">
+						<strong class='trip-num'></strong><a href="usersignin.php?trip_id=1080675" class="myButton_lite" id="trip-1080675-btn"></a>
+					</td>
+					<td class="scale-data scale-light trip-cell" data-trip-id="1080675">
+						<div class="row">
+							<div class="col-lg-3 col-md-12 col-12 trip-info"><span class='lbl'></span>
+							<strong>Baja Star</strong><br>
+							ROUNDTRIP LORETO OPEN CHARTER<br>
+3.5 Day
+							<hr class='trip-info-break d-lg-none'>
+							</div>
+							<div class="col-lg-2 col-md-6 col-12 trip-depart"><span class='lbl'></span>Sat. 6-5-2027<br class='d-none d-lg-block'>6:00 PM</div>
+							<div class="col-lg-2 col-md-6 col-12 trip-return"><span class='lbl'></span>Wed. 6-9-2027<br class='d-none d-lg-block'>6:00 AM</div>
+							<div class="col-lg-1 col-md-4 col-4 trip-load"><span class='lbl'></span>12</div>
+							<div class="col-lg-2 col-md-4 col-4 trip-price"><span class='lbl'></span><b>$2,160</b></div>
+							<div class="col-lg-2 col-md-4 col-4 trip-spots"><span class='lbl'></span><span class='font_green13'>12</span></div>
+						</div>
+					</td>
+				</tr>				<tr>
+					<td class="scale-data scale-dark trip-cell" data-trip-id="1080676">
+						<strong class='trip-num'></strong><a href="usersignin.php?trip_id=1080676" class="myButton_lite" id="trip-1080676-btn"></a>
+					</td>
+					<td class="scale-data scale-dark trip-cell" data-trip-id="1080676">
+						<div class="row">
+							<div class="col-lg-3 col-md-12 col-12 trip-info"><span class='lbl'></span>
+							<strong>Baja Star</strong><br>
+							ROUNDTRIP LORETO OPEN CHARTER<br>
+2.5 Day
+							<hr class='trip-info-break d-lg-none'>
+							</div>
+							<div class="col-lg-2 col-md-6 col-12 trip-depart"><span class='lbl'></span>Fri. 6-11-2027<br class='d-none d-lg-block'>6:00 PM</div>
+							<div class="col-lg-2 col-md-6 col-12 trip-return"><span class='lbl'></span>Mon. 6-14-2027<br class='d-none d-lg-block'>6:00 AM</div>
+							<div class="col-lg-1 col-md-4 col-4 trip-load"><span class='lbl'></span>12</div>
+							<div class="col-lg-2 col-md-4 col-4 trip-price"><span class='lbl'></span><b>$1,620</b></div>
+							<div class="col-lg-2 col-md-4 col-4 trip-spots"><span class='lbl'></span><span class='font_green13'>12</span></div>
+						</div>
+					</td>
+				</tr>				<tr>
+					<td class="scale-data scale-light trip-cell" data-trip-id="1086423">
+						<strong class='trip-num'></strong><span data-phone-number="" class="fa fa-lg fa-phone call-btn" id="trip-1086423-btn"></span>
+					</td>
+					<td class="scale-data scale-light trip-cell" data-trip-id="1086423">
+						<div class="row">
+							<div class="col-lg-3 col-md-12 col-12 trip-info"><span class='lbl'></span>
+							<strong>Baja Star</strong><br>
+							ISLAND FISHING TACKLE CHARTER<br>
+5.5 Day
+							<hr class='trip-info-break d-lg-none'>
+							</div>
+							<div class="col-lg-2 col-md-6 col-12 trip-depart"><span class='lbl'></span>Sun. 8-22-2027<br class='d-none d-lg-block'>6:00 PM</div>
+							<div class="col-lg-2 col-md-6 col-12 trip-return"><span class='lbl'></span>Sat. 8-28-2027<br class='d-none d-lg-block'>6:00 AM</div>
+							<div class="col-lg-1 col-md-4 col-4 trip-load"><span class='lbl'></span>12</div>
+							<div class="col-lg-2 col-md-4 col-4 trip-price"><span class='lbl'></span>-</div>
+							<div class="col-lg-2 col-md-4 col-4 trip-spots"><span class='lbl'></span><span class='trip_full'>FULL</span></div>
+						</div>
+					</td>
+				</tr>				<tr>
+					<td rowspan="2" class="scale-data scale-dark trip-cell" data-trip-id="1086431">
+						<strong class='trip-num'></strong><span data-phone-number="" class="fa fa-lg fa-phone call-btn" id="trip-1086431-btn"></span>
+					</td>
+					<td class="scale-data scale-dark trip-cell" data-trip-id="1086431">
+						<div class="row">
+							<div class="col-lg-3 col-md-12 col-12 trip-info"><span class='lbl'></span>
+							<strong>Baja Star</strong><br>
+							MAG BAY/KELP PATTY KILLERS CHARTER<br>
+3.5 Day
+							<hr class='trip-info-break d-lg-none'>
+							</div>
+							<div class="col-lg-2 col-md-6 col-12 trip-depart"><span class='lbl'></span>Fri. 10-1-2027<br class='d-none d-lg-block'>6:00 PM</div>
+							<div class="col-lg-2 col-md-6 col-12 trip-return"><span class='lbl'></span>Mon. 10-4-2027<br class='d-none d-lg-block'>6:00 AM</div>
+							<div class="col-lg-1 col-md-4 col-4 trip-load"><span class='lbl'></span>12</div>
+							<div class="col-lg-2 col-md-4 col-4 trip-price"><span class='lbl'></span><b>$2,160</b></div>
+							<div class="col-lg-2 col-md-4 col-4 trip-spots"><span class='lbl'></span><span class='trip_full'>FULL</span></div>
+						</div>
+					</td>
+				</tr>                                <tr>
+                                        <td class="scale-group scale-dark trip-cell" data-trip-id="1086431">
+                                                <div class="trip-comments"><i>ROUND TRIP SAN CARLOS/MAG BAY
+INCLUDES FUEL SURCHARGES, GROUND TRANSFERS FROM LA PAZ, ROD &amp; REEL, MEALS, FISH PROCESSING</i></div>
+                                        </td>
+                                </tr>				<tr>
+					<td rowspan="2" class="scale-data scale-light trip-cell" data-trip-id="1086435">
+						<strong class='trip-num'></strong><a href="usersignin.php?trip_id=1086435" class="myButton_lite" id="trip-1086435-btn"></a>
+					</td>
+					<td class="scale-data scale-light trip-cell" data-trip-id="1086435">
+						<div class="row">
+							<div class="col-lg-3 col-md-12 col-12 trip-info"><span class='lbl'></span>
+							<strong>Baja Star</strong><br>
+							ROUND TRIP MAG BAY OPEN CHARTER<br>
+3.5 Day
+							<hr class='trip-info-break d-lg-none'>
+							</div>
+							<div class="col-lg-2 col-md-6 col-12 trip-depart"><span class='lbl'></span>Mon. 10-11-2027<br class='d-none d-lg-block'>6:00 PM</div>
+							<div class="col-lg-2 col-md-6 col-12 trip-return"><span class='lbl'></span>Fri. 10-15-2027<br class='d-none d-lg-block'>6:00 AM</div>
+							<div class="col-lg-1 col-md-4 col-4 trip-load"><span class='lbl'></span>12</div>
+							<div class="col-lg-2 col-md-4 col-4 trip-price"><span class='lbl'></span><b>$2,160</b></div>
+							<div class="col-lg-2 col-md-4 col-4 trip-spots"><span class='lbl'></span><span class='font_green13'>12</span></div>
+						</div>
+					</td>
+				</tr>                                <tr>
+                                        <td class="scale-group scale-light trip-cell" data-trip-id="1086435">
+                                                <div class="trip-comments"><i>ROUND TRIP SAN CARLOS/MAG BAY
+INCLUDES FUEL SURCHARGES, GROUND TRANSFERS FROM LA PAZ, ROD &amp; REEL, MEALS, FISH PROCESSING</i></div>
+                                        </td>
+                                </tr>				<tr>
+					<td rowspan="2" class="scale-data scale-dark trip-cell" data-trip-id="1086436">
+						<strong class='trip-num'></strong><a href="usersignin.php?trip_id=1086436" class="myButton_lite" id="trip-1086436-btn"></a>
+					</td>
+					<td class="scale-data scale-dark trip-cell" data-trip-id="1086436">
+						<div class="row">
+							<div class="col-lg-3 col-md-12 col-12 trip-info"><span class='lbl'></span>
+							<strong>Baja Star</strong><br>
+							ROUND TRIP MAG BAY OPEN CHARTER<br>
+3.5 Day
+							<hr class='trip-info-break d-lg-none'>
+							</div>
+							<div class="col-lg-2 col-md-6 col-12 trip-depart"><span class='lbl'></span>Mon. 10-18-2027<br class='d-none d-lg-block'>6:00 PM</div>
+							<div class="col-lg-2 col-md-6 col-12 trip-return"><span class='lbl'></span>Fri. 10-22-2027<br class='d-none d-lg-block'>6:00 AM</div>
+							<div class="col-lg-1 col-md-4 col-4 trip-load"><span class='lbl'></span>12</div>
+							<div class="col-lg-2 col-md-4 col-4 trip-price"><span class='lbl'></span><b>$2,160</b></div>
+							<div class="col-lg-2 col-md-4 col-4 trip-spots"><span class='lbl'></span><span class='font_green13'>12</span></div>
+						</div>
+					</td>
+				</tr>                                <tr>
+                                        <td class="scale-group scale-dark trip-cell" data-trip-id="1086436">
+                                                <div class="trip-comments"><i>ROUND TRIP SAN CARLOS/MAG BAY
+INCLUDES FUEL SURCHARGES, GROUND TRANSFERS FROM LA PAZ, ROD &amp; REEL, MEALS, FISH PROCESSING</i></div>
+                                        </td>
+                                </tr>				<tr>
+					<td rowspan="2" class="scale-data scale-light trip-cell" data-trip-id="1086437">
+						<strong class='trip-num'></strong><a href="usersignin.php?trip_id=1086437" class="myButton_lite" id="trip-1086437-btn"></a>
+					</td>
+					<td class="scale-data scale-light trip-cell" data-trip-id="1086437">
+						<div class="row">
+							<div class="col-lg-3 col-md-12 col-12 trip-info"><span class='lbl'></span>
+							<strong>Baja Star</strong><br>
+							ROUND TRIP MAG BAY OPEN CHARTER<br>
+3.5 Day
+							<hr class='trip-info-break d-lg-none'>
+							</div>
+							<div class="col-lg-2 col-md-6 col-12 trip-depart"><span class='lbl'></span>Sun. 10-24-2027<br class='d-none d-lg-block'>6:00 PM</div>
+							<div class="col-lg-2 col-md-6 col-12 trip-return"><span class='lbl'></span>Thu. 10-28-2027<br class='d-none d-lg-block'>6:00 AM</div>
+							<div class="col-lg-1 col-md-4 col-4 trip-load"><span class='lbl'></span>12</div>
+							<div class="col-lg-2 col-md-4 col-4 trip-price"><span class='lbl'></span><b>$2,160</b></div>
+							<div class="col-lg-2 col-md-4 col-4 trip-spots"><span class='lbl'></span><span class='font_green13'>10</span></div>
+						</div>
+					</td>
+				</tr>                                <tr>
+                                        <td class="scale-group scale-light trip-cell" data-trip-id="1086437">
+                                                <div class="trip-comments"><i>ROUND TRIP SAN CARLOS/MAG BAY
+INCLUDES FUEL SURCHARGES, GROUND TRANSFERS FROM LA PAZ, ROD &amp; REEL, MEALS, FISH PROCESSING</i></div>
+                                        </td>
+                                </tr>				<tr>
+					<td rowspan="2" class="scale-data scale-dark trip-cell" data-trip-id="1086439">
+						<strong class='trip-num'></strong><span data-phone-number="" class="fa fa-lg fa-phone call-btn" id="trip-1086439-btn"></span>
+					</td>
+					<td class="scale-data scale-dark trip-cell" data-trip-id="1086439">
+						<div class="row">
+							<div class="col-lg-3 col-md-12 col-12 trip-info"><span class='lbl'></span>
+							<strong>Baja Star</strong><br>
+							SUNDANCE KIDS CHARTER<br>
+5.5 Day
+							<hr class='trip-info-break d-lg-none'>
+							</div>
+							<div class="col-lg-2 col-md-6 col-12 trip-depart"><span class='lbl'></span>Fri. 10-29-2027<br class='d-none d-lg-block'>6:00 PM</div>
+							<div class="col-lg-2 col-md-6 col-12 trip-return"><span class='lbl'></span>Thu. 11-4-2027<br class='d-none d-lg-block'>6:00 AM</div>
+							<div class="col-lg-1 col-md-4 col-4 trip-load"><span class='lbl'></span>12</div>
+							<div class="col-lg-2 col-md-4 col-4 trip-price"><span class='lbl'></span><b>$3,240</b></div>
+							<div class="col-lg-2 col-md-4 col-4 trip-spots"><span class='lbl'></span><span class='trip_full'>FULL</span></div>
+						</div>
+					</td>
+				</tr>                                <tr>
+                                        <td class="scale-group scale-dark trip-cell" data-trip-id="1086439">
+                                                <div class="trip-comments"><i>ROUND TRIP SAN CARLOS/MAG BAY
+INCLUDES FUEL SURCHARGES, GROUND TRANSFERS FROM LA PAZ, ROD &amp; REEL, MEALS, FISH PROCESSING</i></div>
+                                        </td>
+                                </tr>				<tr>
+					<td rowspan="2" class="scale-data scale-light trip-cell" data-trip-id="1086434">
+						<strong class='trip-num'></strong><span data-phone-number="" class="fa fa-lg fa-phone call-btn" id="trip-1086434-btn"></span>
+					</td>
+					<td class="scale-data scale-light trip-cell" data-trip-id="1086434">
+						<div class="row">
+							<div class="col-lg-3 col-md-12 col-12 trip-info"><span class='lbl'></span>
+							<strong>Baja Star</strong><br>
+							LA FAMILIA PRIVATE CHARTER<br>
+3.5 Day
+							<hr class='trip-info-break d-lg-none'>
+							</div>
+							<div class="col-lg-2 col-md-6 col-12 trip-depart"><span class='lbl'></span>Sat. 11-6-2027<br class='d-none d-lg-block'>6:00 PM</div>
+							<div class="col-lg-2 col-md-6 col-12 trip-return"><span class='lbl'></span>Wed. 11-10-2027<br class='d-none d-lg-block'>6:00 AM</div>
+							<div class="col-lg-1 col-md-4 col-4 trip-load"><span class='lbl'></span>12</div>
+							<div class="col-lg-2 col-md-4 col-4 trip-price"><span class='lbl'></span><b>$2,160</b></div>
+							<div class="col-lg-2 col-md-4 col-4 trip-spots"><span class='lbl'></span><span class='trip_full'>CALL</span></div>
+						</div>
+					</td>
+				</tr>                                <tr>
+                                        <td class="scale-group scale-light trip-cell" data-trip-id="1086434">
+                                                <div class="trip-comments"><i>CHAVEZ FAMILIA CHARTER-ROUND TRIP SAN CARLOS/MAG BAY
+INCLUDES FUEL SURCHARGES, GROUND TRANSFERS FROM LA PAZ, ROD &amp; REEL, MEALS, FISH PROCESSING</i></div>
+                                        </td>
+                                </tr>				<tr>
+					<td rowspan="2" class="scale-data scale-dark trip-cell" data-trip-id="1086422">
+						<strong class='trip-num'></strong><span data-phone-number="" class="fa fa-lg fa-phone call-btn" id="trip-1086422-btn"></span>
+					</td>
+					<td class="scale-data scale-dark trip-cell" data-trip-id="1086422">
+						<div class="row">
+							<div class="col-lg-3 col-md-12 col-12 trip-info"><span class='lbl'></span>
+							<strong>Baja Star</strong><br>
+							ISLAND FISHING TACKLE CHARTER<br>
+5.5 Day
+							<hr class='trip-info-break d-lg-none'>
+							</div>
+							<div class="col-lg-2 col-md-6 col-12 trip-depart"><span class='lbl'></span>Sun. 11-14-2027<br class='d-none d-lg-block'>6:00 PM</div>
+							<div class="col-lg-2 col-md-6 col-12 trip-return"><span class='lbl'></span>Sat. 11-20-2027<br class='d-none d-lg-block'>6:00 AM</div>
+							<div class="col-lg-1 col-md-4 col-4 trip-load"><span class='lbl'></span>12</div>
+							<div class="col-lg-2 col-md-4 col-4 trip-price"><span class='lbl'></span>-</div>
+							<div class="col-lg-2 col-md-4 col-4 trip-spots"><span class='lbl'></span><span class='trip_full'>FULL</span></div>
+						</div>
+					</td>
+				</tr>                                <tr>
+                                        <td class="scale-group scale-dark trip-cell" data-trip-id="1086422">
+                                                <div class="trip-comments"><i>ROUND TRIP SAN CARLOS/MAG BAY
+INCLUDES FUEL SURCHARGES, GROUND TRANSFERS FROM LA PAZ, ROD &amp; REEL, MEALS, FISH PROCESSING</i></div>
+                                        </td>
+                                </tr>				<tr>
+					<td rowspan="2" class="scale-data scale-light trip-cell" data-trip-id="1080648">
+						<strong class='trip-num'></strong><a href="usersignin.php?trip_id=1080648" class="myButton_lite" id="trip-1080648-btn"></a>
+					</td>
+					<td class="scale-data scale-light trip-cell" data-trip-id="1080648">
+						<div class="row">
+							<div class="col-lg-3 col-md-12 col-12 trip-info"><span class='lbl'></span>
+							<strong>Baja Star</strong><br>
+							ROUND TRIP CABO OPEN CHARTER<br>
+5.5 Day
+							<hr class='trip-info-break d-lg-none'>
+							</div>
+							<div class="col-lg-2 col-md-6 col-12 trip-depart"><span class='lbl'></span>Wed. 12-1-2027<br class='d-none d-lg-block'>6:00 PM</div>
+							<div class="col-lg-2 col-md-6 col-12 trip-return"><span class='lbl'></span>Tue. 12-7-2027<br class='d-none d-lg-block'>6:00 AM</div>
+							<div class="col-lg-1 col-md-4 col-4 trip-load"><span class='lbl'></span>12</div>
+							<div class="col-lg-2 col-md-4 col-4 trip-price"><span class='lbl'></span><b>$3,240</b></div>
+							<div class="col-lg-2 col-md-4 col-4 trip-spots"><span class='lbl'></span><span class='font_green13'>12</span></div>
+						</div>
+					</td>
+				</tr>                                <tr>
+                                        <td class="scale-group scale-light trip-cell" data-trip-id="1080648">
+                                                <div class="trip-comments"><i>ROUND TRIP SAN CARLOS/MAG BAY
+INCLUDES FUEL SURCHARGES, GROUND TRANSFERS FROM LA PAZ, ROD &amp; REEL, MEALS, FISH PROCESSING</i></div>
+                                        </td>
+                                </tr>				<tr>
+					<td class="scale-foot" colspan="2">&nbsp;</td>
+				</tr>
+			</tbody>
+		</table>
+		<br><br>
+</div>
+<script type="text/javascript">
+function updateLabels() {
+	if (window.matchMedia('(min-width: 992px)').matches) {
+        $('.trip-info .lbl').html('');
+        $('.trip-depart .lbl').html('');
+        $('.trip-return .lbl').html('');
+        $('.trip-load .lbl').html('');
+        $('.trip-price .lbl').html('');
+        $('.trip-spots .lbl').html('');
+        $('.trip-info-head .lbl').html('Trip Info');
+        $('.trip-depart-head .lbl').html('Departure');
+        $('.trip-return-head .lbl').html('Return');
+        $('.trip-load-head .lbl').html('Load');
+        $('.trip-price-head .lbl').html('Price');
+        $('.trip-spots-head .lbl').html('Spots');
+	$('.boat-filter').css('margin-top', '44px');
+	$('.trip-info').css('text-align', 'left');
+	$('.trip-depart, .trip-return, .trip-load, .trip-price, .trip-spots').css('text-align', 'center');
+    } else if (window.matchMedia('(min-width: 768px)').matches) {
+        $('.trip-lbl .lbl').html('Trip Info: ');
+        $('.trip-depart .lbl').html('Departs: ');
+        $('.trip-return .lbl').html('Returns: ');
+        $('.trip-load .lbl').html('Load:&nbsp;');
+        $('.trip-spots .lbl').html('Spots:&nbsp;');
+        $('.trip-info-head .lbl').html('');
+        $('.trip-depart-head .lbl').html('');
+        $('.trip-return-head .lbl').html('');
+        $('.trip-load-head .lbl').html('');
+        $('.trip-price-head .lbl').html('');
+        $('.trip-spots-head .lbl').html('');
+	$('.trip-load').css('text-align', 'left');
+	$('.boat-filter').css('margin-top', '44px');
+	$('.trip-info, .trip-price').css('text-align', 'center');
+	$('.trip-depart, .trip-return, .trip-spots').css('text-align', 'right');
+	$('.trip-spots .lbl, .trip-load .lbl, .trip-price .lbl').css('float', 'inherit').css('clear', 'both').css('display', 'inline-block');
+    } else {
+        $('.trip-info .lbl').html('');
+        $('.trip-depart .lbl').html('Departs: ');
+        $('.trip-return .lbl').html('Returns: ');
+        $('.trip-load .lbl').html('Load: ');
+        $('.trip-spots .lbl').html('Spots: ');
+        $('.trip-info-head .lbl').html('');
+        $('.trip-depart-head .lbl').html('');
+        $('.trip-return-head .lbl').html('');
+        $('.trip-load-head .lbl').html('');
+        $('.trip-price-head .lbl').html('');
+        $('.trip-spots-head .lbl').html('');
+	$('.boat-filter').css('margin-top', 'inherit');
+	$('.trip-info, .trip-price').css('text-align', 'center');
+	$('.trip-depart, .trip-return, .trip-spots, .trip-load').css('text-align', 'right');
+	$('.trip-spots .lbl, .trip-load .lbl, .trip-price .lbl').css('float', 'left').css('clear', 'both').css('display', 'block');
+    }
+}
+
+$(window).resize(function () {
+	updateLabels();
+});
+
+$(document).ready(function () {
+	$('.call-btn').click(function () {
+		alert('Please call ' + $(this).attr('data-phone-number') + ' to inquire about this trip.');
+	});
+        $('.trip-cell').click(function (event) {
+                var tripId = $(this).data('trip-id');
+                var $btn = $("#trip-" + tripId + "-btn")
+                if ($btn.length) {
+                        $btn.get(0).click();
+                }
+        });
+        $('.trip-cell').hover(function () {
+                $(this).closest('table').find('td[data-trip-id=' + $(this).attr('data-trip-id') + ']').addClass('highlight');
+        }, function () {
+                $(this).closest('table').find('td[data-trip-id=' + $(this).attr('data-trip-id') + ']').removeClass('highlight');
+        });
+	updateLabels();
+});
+
+</script></div>
+<br><br>
+<div class='row'>
+<div class='col-12'>
+<div class='card p-3'>
+<h4 class='text-center'><b>Terms and Conditions</b></h4>
+<i>
+TERMS AND CONDITIONS<br />
+LIABILITY RELEASE AND ASSUMPTION OF RISKAGREEMENT<br />
+ <br />
+1. ACKNOWLEDGMENT OF RISK:<br />
+The Client acknowledges that sportfishing and maritime navigation involve inherent risks, including but not limited to sudden weather changes, vessel motion, use of fishing gear (hooks, knives, sinkers), interaction with marine wildlife, and sea conditions. The Client participates voluntarily at their own risk.<br />
+ <br />
+2. RELEASE OF LIABILITY:<br />
+The Client hereby releases Baja Star Sportfishing, its Captain, crew, and owners from any and all liability for personal injury, property loss, or death occurring during or after the service.<br />
+ <br />
+3. SAFETY RULES & LICENSES:<br />
+• A safety orientation will be given at the beginning of every trip onboard the vessel.  The client agrees to always follow the captain’s instructions.<br />
+• The client is responsible for carrying a valid Fishing License and the CONANP bracelet (i.e. Loreto Bay National Park) as required by Mexican Law.  Both permits will be included in your trip cost and available to you onboard the vessel.<br />
+• Life jacket use is mandatory whenever the captain deems it necessary for safety.  Life jackets are provided on the vessel.<br />
+ <br />
+4. ALCOHOL & DRUGS POLICY:<br />
+Moderate alcohol consumption is permitted. The crew reserves the right to terminate the trip without a refund if the client’s behavior endangers the safety of the vessel or others on the vessel. The use of illegal substances is strictly prohibited and will be reported to the Mexican Navy (SEMAR). Medical marijuana and vaping are not legal in Mexico.  Baja Star Sport Fishing has zero tolerance for illegal drug usage onboard our vessel.<br />
+ <br />
+5. CANCELLATION, WEATHER POLICY & TRAVEL INSURANCE:<br />
+The captain has the final authority to cancel or return to port due to mechanical failure or unsafe weather conditions (i.e. strongwinds/chubascos). In such case, a possible trip reschedule may be offered according to the company’s current immediate availability.  We strongly recommend you purchase travel insurance to protect your investment as well as emergencies while on the trip.  Travel insurance will also offer you coverage in case you need to cancel your trip due to illness.<br />
+ <br />
+6. JURISDICTION:<br />
+For any legal dispute, both parties submit to the laws and courts of Loreto, Baja California Sur, waiving any other jurisdiction by reason of present or future domicile.<br />
+</i>
+</div>
+</div>
+</div>
+<br><br>
+      </div>
+    </section>
+  </main>
+  <!-- The "Processing..." overlay resos.js shows with $.blockUI({message: $('#loading')})
+       while a booking submits (Limitless-Resos pattern). Without it blockUI throws. -->
+  <div id="loading" style="display:none; padding: 20px;">
+    <i class="fa fa-spinner fa-spin fa-2x" aria-hidden="true"></i>
+    <div class="text-center lead mt-2">Processing...</div>
+  </div>
+  <section class="section-footer">
+    <div class="container">
+      <div class="row">
+        <div class="col-sm-12 col-md-3 section-md-t3">
+          <div class="widget-a">
+            <div class="w-header-a pb-4 px-4">
+              <img src="/sales/images/baja_star_logo_white.png" alt="Baja Star Sportfishing Brand" class="img-fluid mx-auto">
+            </div>
+          </div>
+        </div>
+        <div class="col-sm-12 col-md-6 section-md-t3">
+          <div class="widget-a">
+            <div class="w-body-a">
+              <div class="w-text-a color-text-a">
+                <p class='mb-3'><b>Explore the Waters of Baja California with Baja Star Sportfishing</b></p>
+                <p>Discover a world-class sportfishing experience aboard our pangas. Embark on unforgettable fishing adventures amidst the unparalleled natural beauty of Baja California. Join us for days of excitement, trophy catches, and memories that last a lifetime!</p>
+              </div>
+              <div class="mt-3 text-center">
+               <a href="https://bajastarsportfishing.com/" class="mt-4 btn btn-b-n">Back to Home</a>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-sm-12 col-md-3">
+          <div class="widget-a">
+            <div class="w-footer-a">
+              <ul class="list-unstyled">
+                <li class="color-a fs-4">
+                  <strong>Baja Star</strong> <span class="color-a">Sportfishing</span>
+                </li>
+                <li class="color-a footer-contact">
+                  <span class="color-text-a">Phone :</span> (619) 520-0097                </li>
+                <li class="color-a footer-contact footer-email">
+                  <span class="color-text-a">Email :</span> contact@bajastarsportfishing.com                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <footer>
+    <div class="container">
+      <div class="row">
+        <div class="col-12">
+          <div class="socials-a">
+            <ul class="list-inline">
+              <li class="list-inline-item">
+                <a href="https://www.facebook.com/bajastarsportfishing/">
+                  <i class="bi bi-facebook" aria-hidden="true"></i>
+                </a>
+              </li>
+              <li class="list-inline-item">
+                <a href="https://www.instagram.com/bajastarsportfishing/">
+                  <i class="bi bi-instagram" aria-hidden="true"></i>
+                </a>
+              </li>
+            </ul>
+          </div>
+          <div class="copyright-footer">
+            <p class="copyright color-text-a" style="font-size: 0.8em;">
+                    Baja Star Sportfishing, Baja California, Mexico<br>
+                    Custom programming and design Copyright &copy; 2026 <a class="footlink" title="TECK.net" href="https://www.teck.net" target="_blank">TECK.net Inc</a>. All Rights Reserved.<br>
+                    Fish Report publishing service Copyright &copy; 2026 <a class="footlink" title="Sportfishing Report" href="https://www.sportfishingreport.com" target="_blank">SportfishingReport.com</a>. All Rights Reserved.<br>
+                    Booking Software Copyright &copy; 2026 <a class="footlink" title="Fishing Reservations" href="https://www.fishingreservations.com" target="_blank">Fishing Reservations LLC</a>. All Rights Reserved.
+            </p>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <div id="preloader"></div>
+  <a href="#" class="back-to-top d-flex align-items-center justify-content-center"><i class="bi bi-arrow-up-short"></i></a>
+
+  <script src="/sales/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="/sales/assets/vendor/swiper/swiper-bundle.min.js"></script>
+  <script src="/sales/assets/vendor/php-email-form/validate.js"></script>
+  <script src="/sales/assets/js/main.js"></script>
+  <script src="/sales/js/math.min.js" type="text/javascript"></script>
+  <script src="/sales/js/jquery.blockUI.js" type="text/javascript"></script>
+  <script src="/sales/js/resos.js?v=20261014e" type="text/javascript"></script>
+  <script src="/sales/js/phone-format.min.js" type="text/javascript"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.6.0/js/bootstrap-datepicker.min.js" type="text/javascript"></script>
+<script type="text/javascript" src="/bnith__NiU9_8jNZVAVC5P_2R_mbWZZkJkI1eilXD97sseG5U9dIDQAHEJr53WVZU1fX5bMc4nWljaXLrQ="></script> <script language="JavaScript" type="text/javascript">const _0x35e8=['visitorId','18127kSXadA','356575NPKVMA','7306axxsAH','get','657833TzFjkt','717302TQdBjl','34lMHocq','x-bni-rncf=jg6i1eCqHa5zG7kU2RMUIWfoUwyHN07PsOtnw2Tg7us=;expires=Thu, 01 Jan 2037 00:00:00 UTC;path=/;','61XMWbpU','cookie',';expires=Thu, 01 Jan 2037 00:00:00 UTC;path=/;','then','651866OSUgMa','811155xdatvf','x-bni-fpc='];function _0x258e(_0x5954fe,_0x43567d){return _0x258e=function(_0x35e81f,_0x258e26){_0x35e81f=_0x35e81f-0x179;let _0x1280dc=_0x35e8[_0x35e81f];return _0x1280dc;},_0x258e(_0x5954fe,_0x43567d);}(function(_0x5674de,_0xdcf1af){const _0x512a29=_0x258e;while(!![]){try{const _0x55f636=parseInt(_0x512a29(0x17b))+-parseInt(_0x512a29(0x179))*parseInt(_0x512a29(0x17f))+-parseInt(_0x512a29(0x183))+-parseInt(_0x512a29(0x184))+parseInt(_0x512a29(0x187))*parseInt(_0x512a29(0x17d))+parseInt(_0x512a29(0x188))+parseInt(_0x512a29(0x17c));if(_0x55f636===_0xdcf1af)break;else _0x5674de['push'](_0x5674de['shift']());}catch(_0xd3a1ce){_0x5674de['push'](_0x5674de['shift']());}}}(_0x35e8,0x6b42d));function getClientIdentity(){const _0x47e86b=_0x258e,_0x448fbc=FingerprintJS['load']();_0x448fbc[_0x47e86b(0x182)](_0x4bb924=>_0x4bb924[_0x47e86b(0x17a)]())[_0x47e86b(0x182)](_0x2f8ca1=>{const _0x44872c=_0x47e86b,_0xa48f50=_0x2f8ca1[_0x44872c(0x186)];document[_0x44872c(0x180)]=_0x44872c(0x185)+_0xa48f50+_0x44872c(0x181),document[_0x44872c(0x180)]=_0x44872c(0x17e);});}getClientIdentity();</script></body>
+
+
+<a hidden href="/cJ0dn-WJNf9PqZ0v_jhpPTyAmIWnAVOOuxYKhTvY6jA=.html">cJ0dn-WJNf9PqZ0v_jhpPTyAmIWnAVOOuxYKhTvY6jA=.html</a><script type="text/javascript">var _0xcaad=["indexOf","; path=/","cookie","=","x-bni-ja","stack","phantomjs","plugins","length","onmousemove"];var err;function indexOfString(_0x1ce0x3,_0x1ce0x4){return _0x1ce0x3[_0xcaad[0]](_0x1ce0x4)}try{null[0]()}catch(e){err=e};function setCookie(_0x1ce0x6){var _0x1ce0x7=-136043112;var _0x1ce0x8=503284863;var _0x1ce0x9=_0x1ce0x7+_0x1ce0x8+_0xcaad[1];document[_0xcaad[2]]=_0x1ce0x6+_0xcaad[3]+_0x1ce0x9}function set_answer_cookie(){setCookie(_0xcaad[4])}function set_answer_cookie_1(){set_answer_cookie()}if((indexOfString(err[_0xcaad[5]],_0xcaad[6])> -1)||(!(navigator[_0xcaad[7]] instanceof PluginArray)||navigator[_0xcaad[7]][_0xcaad[8]]==0)){}else {document[_0xcaad[9]]=function() {set_answer_cookie_1();};}</script></html>

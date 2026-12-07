@@ -10,6 +10,7 @@ import re
 import json
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -140,12 +141,16 @@ class RuleTests(unittest.TestCase):
 
 
 class PipelineTests(unittest.TestCase):
-    def run_offline(self, data_dir, html=None, extra=(), skip_lr=True):
-        # These tests cover the multi-day surface, so they skip the long-range one by
-        # default. LongRangePipelineTests exercises that path with its own fixtures.
+    def run_offline(self, data_dir, html=None, extra=(), skip_lr=True, skip_baja=True):
+        # These tests cover the multi-day surface, so they skip the other two by default.
+        # LongRangePipelineTests and BajaPipelineTests exercise those paths with their own
+        # fixtures. Without the skips the run's combined outcome — the worst of the three —
+        # would report another surface's missing fixtures as a multi-day failure.
         argv = ["--offline", str(FIX), "--data", str(data_dir), *extra]
         if skip_lr:
             argv += ["--skip-longrange"]
+        if skip_baja:
+            argv += ["--skip-baja"]
         if html:
             argv += ["--html", str(html)]
         else:
@@ -484,6 +489,318 @@ class LongRangePipelineTests(unittest.TestCase):
                              lr_before)
             last = json.loads((Path(d) / "last_run.json").read_text())
             self.assertEqual(last["longrange"]["outcome"], "skipped")
+
+
+# ─────────────────────────────────────────────────────────────── Baja outfits (BAJA block)
+# Fixtures saved 2026-12-07: Baja Star's /sales/ page on fishingreservations.com (32 trips,
+# Dec 2026 → Dec 2027) and Cedros's 2027 season calendar (51 trips, May → Nov).
+BAJA_FIX = {"bajastar": 0, "cedros": 1}
+
+
+def load_baja(slug, year=2027):
+    page = (FIX / f"BAJA_{slug}.html").read_text(encoding="utf-8", errors="ignore") \
+        if slug == "bajastar" else \
+        (FIX / f"BAJA_{slug}_{year}.html").read_text(encoding="utf-8", errors="ignore")
+    if slug == "bajastar":
+        return rm.parse_bajastar(page, f"BAJA_{slug}", rm.BAJA_SOURCES[0]["row_label"])
+    return rm.parse_cedros(page, f"BAJA_{slug}_{year}", year, rm.BAJA_SOURCES[1]["name"])
+
+
+class BajaParserTests(unittest.TestCase):
+    def test_bajastar_reads_every_row_on_the_page(self):
+        rows = load_baja("bajastar")
+        self.assertEqual(len(rows), 32)
+        for r in rows:
+            self.assertTrue(r["name"], r)
+            self.assertRegex(r["dep"], r"^20\d\d-\d\d-\d\d$")
+            self.assertRegex(r["ret"], r"^20\d\d-\d\d-\d\d$")
+            self.assertRegex(r["deptime"], r"^\d{1,2}:\d\d [AP]M$")
+            self.assertRegex(r["rettime"], r"^\d{1,2}:\d\d [AP]M$")
+            self.assertGreater(r["days"], 0)
+            self.assertGreaterEqual(r["ret"], r["dep"])
+
+    def test_bajastar_first_row_reads_every_field(self):
+        r = load_baja("bajastar")[0]
+        self.assertEqual(r["name"], "BIG FISH HUNT OPEN CHARTER")
+        self.assertEqual((r["dep"], r["deptime"]), ("2026-12-11", "11:00 AM"))
+        self.assertEqual((r["ret"], r["rettime"]), ("2026-12-17", "6:00 AM"))
+        self.assertEqual((r["days"], r["cap"], r["price"], r["spots"]),
+                         (5.5, "12", "$3,750", "5"))
+
+    def test_bajastar_two_line_trip_name_is_joined(self):
+        """'LARRY BROWN PRIVATE CHARTER' / 'ROUNDTRIP CABO' print as two lines. The
+        back-scan parse_landing_page uses would keep only the second and lose the name —
+        which is why parse_bajastar anchors forward on the boat label instead."""
+        names = [r["name"] for r in load_baja("bajastar")]
+        self.assertIn("LARRY BROWN PRIVATE CHARTER ROUNDTRIP CABO", names)
+
+    def test_bajastar_paragraph_descriptions_never_become_a_trip(self):
+        """The page prints a sentence of trip detail after some rows and a standalone
+        section header before others. Neither may be read as a row or a trip name."""
+        for r in load_baja("bajastar"):
+            self.assertLess(len(r["name"]), 60, r["name"])
+            self.assertNotIn(".", r["name"])
+
+    def test_bajastar_a_missing_price_reads_as_empty_not_as_a_dash(self):
+        rows = [r for r in load_baja("bajastar") if r["name"] == "CALSTAR CHARTER"]
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["price"], "")
+        self.assertEqual(rows[0]["spots"], "FULL")
+
+    def test_cedros_reads_every_row_on_the_page(self):
+        rows = load_baja("cedros")
+        self.assertEqual(len(rows), 51)
+        for r in rows:
+            self.assertRegex(r["dep"], r"^2027-\d\d-\d\d$")
+            self.assertRegex(r["ret"], r"^20\d\d-\d\d-\d\d$")
+            self.assertGreater(r["ret"], r["dep"])
+            self.assertIn(r["days"], (4.0, 5.0))
+            self.assertEqual(r["deptime"], "")      # the outfit posts no clock time
+            self.assertEqual(r["rettime"], "")
+            self.assertTrue(r["spots"].isdigit(), r)
+
+    def test_cedros_first_row_reads_every_field(self):
+        r = load_baja("cedros")[0]
+        self.assertEqual((r["dep"], r["ret"], r["days"]), ("2027-05-13", "2027-05-16", 4.0))
+        self.assertEqual((r["spots"], r["price"]), ("1", "$3,350"))
+        self.assertEqual(r["name"], "4-Day Trip (3.5 days fishing)")
+
+    def test_cedros_season_stays_inside_its_own_year(self):
+        """Only a range whose end month precedes its start month may roll a year, and the
+        May–November season never does — a 2028 row leaking into the 2027 page would put
+        trips in the wrong month buttons."""
+        for r in load_baja("cedros"):
+            self.assertTrue(r["dep"].startswith("2027-") and r["ret"].startswith("2027-"), r)
+
+    def test_month_num_reads_names_and_abbreviations(self):
+        self.assertEqual(rm.month_num("May"), 5)
+        self.assertEqual(rm.month_num("Sep"), 9)
+        self.assertEqual(rm.month_num("Sept"), 9)
+        self.assertEqual(rm.month_num("September"), 9)
+        self.assertEqual(rm.month_num("November"), 11)
+        self.assertIsNone(rm.month_num("Ju"))       # ambiguous Jun/Jul, and too short
+        self.assertIsNone(rm.month_num("Spots"))
+
+    def test_cedros_capacity_is_derived_from_the_pages_own_counts(self):
+        """Cedros never prints a trip total. Ed assumed 12; its own 2028 calendar prints
+        'Spots Left: 24', so the figure is derived from the largest published count and the
+        assumption is kept only as a floor."""
+        self.assertEqual(rm.cedros_capacity([{"spots": "24"}, {"spots": "3"}]),
+                         (24, "capObserved"))
+        self.assertEqual(rm.cedros_capacity([{"spots": "12"}]), (12, "capObserved"))
+        self.assertEqual(rm.cedros_capacity([{"spots": "0"}, {"spots": "2"}]),
+                         (12, "capAssumed"))
+        self.assertEqual(rm.cedros_capacity([]), (12, "capAssumed"))
+
+    def test_baja_spots_word_table(self):
+        f = rm.baja_spots
+        self.assertEqual(f("5", "BIG FISH HUNT OPEN CHARTER", True, 12), 5)
+        self.assertEqual(f("12", "ROUNDTRIP LORETO OPEN CHARTER", True, 12), 12)
+        self.assertEqual(f("FULL", "ROUNDTRIP LORETO OPEN CHARTER", True, 12), 0)
+        self.assertEqual(f("CALL", "ROUNDTRIP LORETO OPEN CHARTER", True, 12), -3)
+        self.assertEqual(f("FULL", "LARRY BROWN PRIVATE CHARTER", True, 10), -1)
+        self.assertEqual(f("CALL", "BIG TAIL PRIVATE CHARTER", True, 12), -1)
+        self.assertEqual(f("FULL", "CALSTAR CHARTER", False, 12), -1)
+        self.assertEqual(f("In Progress", "ROUNDTRIP LORETO OPEN CHARTER", True, 12), -2)
+        self.assertEqual(f("", "MYSTERY TRIP", False, None), -1)
+        self.assertIsNone(f("sometime", "MYSTERY OPEN CHARTER", True, 12))
+
+    def test_an_open_charter_is_bookable_and_not_read_as_closed(self):
+        """'OPEN CHARTER' is Baja Star's name for an ordinary open-boat trip — 20 of its 32
+        rows say it. Reading every 'charter' as closed would hide most of the schedule."""
+        rows = load_baja("bajastar")
+        codes = [rm.baja_spots(r["spots"], r["name"], bool(r["price"]),
+                               int(r["cap"]) if r["cap"].isdigit() else None) for r in rows]
+        self.assertIsNone(next((c for c in codes if c is None), None))
+        self.assertEqual(sum(1 for c in codes if c is not None and c > 0), 20)
+        self.assertEqual(sum(1 for c in codes if c == -1), 12)
+
+
+class BajaLiteralTests(unittest.TestCase):
+    def test_baja_sources_match_the_dashboard_outfits_array(self):
+        """OUTFITS stays hand-maintained, and outfitIdx indexes it, so the two orders must
+        not drift. The generated block's comment promises this test exists."""
+        s = PLANNER.read_text(encoding="utf-8")
+        blk = s[s.index("const OUTFITS = ["):]
+        names = re.findall(r"name:\s*'([^']*)'", blk[:blk.index("];")])
+        self.assertEqual(names, [o["name"] for o in rm.BAJA_SOURCES])
+
+    def test_read_baja_rows_reads_the_real_dashboard(self):
+        rows = rm.read_baja_rows(PLANNER.read_text(encoding="utf-8"))
+        self.assertGreater(len(rows), 60)
+        for r in rows:
+            self.assertIn(r["idx"], range(len(rm.BAJA_SOURCES)))
+            self.assertRegex(r["dep"], r"^20\d\d-\d\d-\d\d$")
+            self.assertRegex(r["ret"], r"^20\d\d-\d\d-\d\d$")
+            self.assertGreater(r["days"], 0)
+            self.assertIsInstance(r["spots"], int)
+            self.assertGreaterEqual(r["spots"], -3)
+
+    def test_render_baja_block_round_trips(self):
+        rows = [dict(idx=0, name="Ken's Open Charter", dep="2027-03-01", deptime="6:00 PM",
+                     ret="2027-03-04", rettime="6:00 AM", days=2.5, cap=12, spots=3,
+                     price="$1,620", flags=["ed"]),
+                dict(idx=1, name="4-Day Trip", dep="2027-05-13", deptime="", ret="2027-05-16",
+                     rettime="", days=4.0, cap=None, spots=-3, price="", flags=["capObserved"])]
+        block = rm.render_baja_block(rows, "2026-12-07",
+                                     [{"name": "Baja Star", "status": "ok",
+                                       "last_good": "2026-12-07"}])
+        back = rm.read_baja_rows(block)
+        self.assertEqual(len(back), 2)
+        self.assertEqual(back[0]["name"], "Ken's Open Charter")
+        self.assertEqual(back[0]["flags"], ["ed"])
+        self.assertEqual(back[0]["days"], 2.5)
+        self.assertEqual(back[1]["cap"], -1)              # None capacity renders as -1
+        self.assertEqual(back[1]["deptime"], "")          # no clock time stays empty
+        self.assertEqual(back[1]["price"], "—")           # no price renders as an em dash
+        self.assertEqual(back[1]["spots"], -3)
+        self.assertIn("const BAJA_AS_OF = '2026-12-07';", block)
+
+
+class BajaPipelineTests(unittest.TestCase):
+    SEED = [
+        # Ed's own flag on a trip still listed on the fixture → must survive the refresh
+        """[0,'Ed Shortened Name','2026-12-11','11:00 AM','2026-12-17','6:00 AM',5.5,12,5,'$3,750',['ed']],""",
+        # departed, not yet home, no longer on the page → carried forward, marked in progress
+        """[0,'At Sea Trip','2026-12-01','6:00 PM','2026-12-08','6:00 AM',6,12,4,'$3,240',[]],""",
+        # already home → dropped, this surface has no Processing Planner role
+        """[0,'Ancient Trip','2026-11-01','6:00 PM','2026-11-05','6:00 AM',4,12,4,'$2,160',[]],""",
+    ]
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.dir = Path(self.tmp.name)
+        self.html = self.dir / "planner.html"
+        self.html.write_text(
+            "<html><script>\nconst OUTFITS = [];\n"
+            f"{rm.BAJA_MARK_START} ══\nconst BAJA_AS_OF = '2026-11-30';\n"
+            "const BAJA_SOURCES = [];\nconst BAJA = [\n" + "\n".join(self.SEED) +
+            f"\n];\n{rm.BAJA_MARK_END} ══\n</script></html>\n", encoding="utf-8")
+        self._data = rm.DATA
+        rm.DATA = self.dir / "data"
+        rm.DATA.mkdir()
+        self.addCleanup(self.tmp.cleanup)
+        self.addCleanup(lambda: setattr(rm, "DATA", self._data))
+
+    def args(self, **kw):
+        return type("A", (), {"offline": str(FIX), "dry_run": False, "force": True,
+                              "html": str(self.html), "data": str(rm.DATA), **kw})
+
+    def run_it(self, today="2026-12-07"):
+        started = dt.datetime.fromisoformat(today + "T08:00:00")
+        return rm.run_baja(self.args(), started, time.monotonic() + 60, self.html)
+
+    def test_offline_run_parses_both_outfits(self):
+        out = self.run_it()
+        self.assertEqual(out["outcome"], "landed")
+        self.assertEqual(out["per_outfit"]["bajastar"]["raw"], 32)
+        # 32 off the page plus the seed's trip still at sea, which the page no longer lists
+        self.assertEqual(out["per_outfit"]["bajastar"]["kept"], 33)
+        self.assertEqual(out["per_outfit"]["cedros"]["kept"], 51)
+        self.assertEqual(out["per_outfit"]["cedros"]["status"], "ok")
+        self.assertEqual(out["unresolved"], 0)
+
+    def test_the_cedros_fallback_floor_is_used_when_the_pages_are_booked_out(self):
+        """The 2027 fixture's largest spots-left count is 8, under Ed's floor of 12, so the
+        derived figure cannot stand and the assumption is used — flagged as such."""
+        out = self.run_it()
+        self.assertEqual(out["outfits"][1]["cap_flag"], "capAssumed")
+        self.assertEqual(out["outfits"][1]["cap"], rm.CEDROS_CAP)
+
+    def test_eds_flag_and_curated_name_survive_a_refresh(self):
+        """A refresh that drops Ed's flag is a failed refresh — same contract as RAW."""
+        rows = self.run_it()["rows"]
+        mine = [r for r in rows if "ed" in (r.get("flags") or [])]
+        self.assertEqual(len(mine), 1)
+        self.assertEqual(mine[0]["dep"], "2026-12-11")
+        self.assertEqual(mine[0]["name"], "Ed Shortened Name")   # not the page's own name
+
+    def test_a_trip_at_sea_is_carried_forward_and_marked_in_progress(self):
+        rows = self.run_it()["rows"]
+        at_sea = [r for r in rows if r["name"] == "At Sea Trip"]
+        self.assertEqual(len(at_sea), 1)
+        self.assertEqual(at_sea[0]["spots"], -2)
+        self.assertEqual(at_sea[0]["src"], "carried")
+
+    def test_a_returned_trip_is_dropped(self):
+        rows = self.run_it()["rows"]
+        self.assertNotIn("Ancient Trip", [r["name"] for r in rows])
+        for r in rows:
+            self.assertGreaterEqual(r.get("ret") or r["dep"], "2026-12-07")
+
+    def test_cedros_rows_carry_the_capacity_flag(self):
+        rows = [r for r in self.run_it()["rows"] if r["idx"] == 1]
+        self.assertTrue(rows)
+        for r in rows:
+            self.assertTrue({"capObserved", "capAssumed"} & set(r["flags"]), r)
+            self.assertIsNotNone(r["cap"])
+
+    def test_a_stale_outfit_keeps_its_previous_rows(self):
+        with tempfile.TemporaryDirectory() as empty:
+            out = rm.run_baja(self.args(offline=empty),
+                              dt.datetime.fromisoformat("2026-12-07T08:00:00"),
+                              time.monotonic() + 60, self.html)
+        self.assertEqual(out["outcome"], "failed")
+        self.assertEqual(out["per_outfit"]["bajastar"]["status"], "stale")
+        kept = [r["name"] for r in out["rows"]]
+        self.assertIn("Ed Shortened Name", kept)      # previous rows, not nothing
+        self.assertIn("At Sea Trip", kept)
+        self.assertNotIn("Ancient Trip", kept)        # still dropped: it came home
+
+    def test_the_block_is_written_between_its_own_markers(self):
+        out = self.run_it()
+        before = self.html.read_text(encoding="utf-8")
+        self.assertTrue(rm.write_block(
+            self.html, rm.render_baja_block(out["rows"], "2026-12-07", out["outfits"]),
+            rm.BAJA_MARK_START, rm.BAJA_MARK_END))
+        after = self.html.read_text(encoding="utf-8")
+        self.assertIn("const OUTFITS = [];", after)            # outside the markers, untouched
+        self.assertIn("const BAJA_AS_OF = '2026-12-07';", after)
+        self.assertNotIn("Ancient Trip", after)
+        self.assertEqual(after.count(rm.BAJA_MARK_START), 1)
+        self.assertEqual(after.count(rm.BAJA_MARK_END), 1)
+        self.assertNotEqual(before, after)
+
+    def test_a_second_identical_run_produces_the_same_digest(self):
+        a = self.run_it()
+        rm.write_block(self.html, rm.render_baja_block(a["rows"], "2026-12-07", a["outfits"]),
+                       rm.BAJA_MARK_START, rm.BAJA_MARK_END)
+        b = self.run_it()
+        self.assertEqual(a["digest"], b["digest"])
+
+    def test_skip_baja_leaves_the_block_alone(self):
+        before = self.html.read_text(encoding="utf-8")
+        rm.main(["--offline", str(FIX), "--html", str(self.html), "--data", str(rm.DATA),
+                 "--skip-longrange", "--skip-baja"])
+        self.assertEqual(before, self.html.read_text(encoding="utf-8"))
+
+
+class BajaIsolationTests(unittest.TestCase):
+    """Ed's decision, 2026-12-07: Baja trips never reach the Processing Planner. Baja Star
+    fillets and vacuum-seals onboard and Cedros is a lodge, so neither unloads in San Diego.
+    These guard the separation at both ends."""
+
+    def test_the_planner_builds_its_days_from_lr_and_multi_only(self):
+        s = PLANNER.read_text(encoding="utf-8")
+        body = s[s.index("function renderPlanner()"):s.index("function togglePDay")]
+        self.assertIn("trips.filter", body)
+        self.assertIn("multi.filter", body)
+        self.assertNotIn("baja", body)
+        self.assertNotIn("BAJA", body)
+
+    def test_the_planner_month_list_ignores_baja(self):
+        s = PLANNER.read_text(encoding="utf-8")
+        line = next(l for l in s.split("\n") if l.startswith("const plannerMonths"))
+        self.assertNotIn("baja", line)
+
+    def test_no_baja_outfit_is_a_long_range_boat_or_a_landing(self):
+        s = PLANNER.read_text(encoding="utf-8")
+        blk = s[s.index("const BOATS = ["):]
+        boats = {n.lower() for n in re.findall(r"name:\s*'([^']*)'", blk[:blk.index("];")])}
+        for o in rm.BAJA_SOURCES:
+            self.assertNotIn(o["name"].lower(), boats)
+            self.assertNotIn(rm.norm(o["name"]), rm.LR_BOATS)
+            self.assertNotIn(o["slug"].upper(), rm.SOURCES)
 
 
 class RateCheckTests(unittest.TestCase):

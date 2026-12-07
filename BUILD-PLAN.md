@@ -315,3 +315,131 @@ first: the cron expression is not what decides the clock time.
 
 Every doc that used to state "8:15 AM" now says "Sunday morning" (the two dashboard stamps, the
 README refresh section, AGENTS.md Rule 11) or carries the UTC-instant explanation.
+
+---
+
+# §12 — Baja Trips tab (2026-12-07)
+
+## 12.1 Problem
+
+Ed runs trips with two Baja California outfits that the planner had nowhere to put. Neither is a
+San Diego long-range boat and neither is a multi-day boat off the four landings, so neither surface
+could hold them: `boatIdx` in `RAW` indexes the hand-maintained `BOATS` array, and `keep()` rejects
+any landing row shorter than 1.5 days or returning outside 5–10 AM. Their schedules lived only in
+Ed's head and two browser bookmarks.
+
+The outfits:
+
+| Outfit | What it is | Where |
+|---|---|---|
+| Baja Star Sportfishing | a boat, 2.5–5.5 day trips, 10–12 anglers | Ensenada · Puerto Escondido · Loreto · La Paz |
+| Cedros Sportfishing with Toro | a lodge, 4 and 5 day packages, pangas seating 3 | Isla de Cedros |
+
+## 12.2 Ed's decisions
+
+- **D14 — a separate tab, and a separate data block.** Ed plans these trips against each other, not
+  against the San Diego fleet, so they do not belong in Trip Finder. A fourth tab, `BAJA` block,
+  hand-maintained `OUTFITS` array indexed by `outfitIdx`.
+- **D15 — out of the Processing Planner entirely.** No fish processing is required, so no row here
+  reaches it. The outfits' own pages bear this out: Baja Star includes 50 lb of processing per person
+  and vacuum-seals onboard, and Cedros is a lodge — fish come home as frozen vacuum-sealed fillets.
+  Neither unloads in San Diego, so there is no dock congestion to predict.
+- **D16 — Cedros capacity assumed at 12** (four pangas at 3 seats), since the outfit publishes only
+  the spots still open. **Superseded by the data during implementation, with Ed's reasoning kept:**
+  the barely-booked 2028 calendar prints `Spots Left: 24` on 14 trips, so 12 could not be the total.
+  The figure is now derived from the largest spots-left count across all of Cedros's own pages, and
+  the 12 survives as a floor for the degenerate case where every published trip is sold out. Every
+  row records which basis was used (`capObserved` / `capAssumed`) and the tab says so in words,
+  because neither number is a published capacity.
+- **D17 — same filtering design as Trip Finder.** Month selector, availability / outfit / trip-length
+  filters, trip cards with a booking link. No calculation: the tab answers what is available for a
+  party and at what price. Trip lengths run 2.5–5.5 days rather than 5–16, so the length buckets are
+  its own (≤3, 3.5–4, 4.5+).
+- **D18 — `CALL` gets its own code.** Baja Star prints `CALL` in the availability column on some
+  trips. Rather than guess open or full, that is spots code `-3`, a navy "Call for availability"
+  badge and a "Call to Check" link. On the first snapshot every `CALL` row was also a private
+  charter, so the private-charter rule takes precedence and `-3` is unused — kept because an open
+  charter can carry it.
+
+## 12.3 Data sources
+
+Both load headlessly with the same User-Agent and 1.5 s spacing the other 16 sources use. Verified
+2026-12-07, HTTP 200, no CAPTCHA.
+
+**Baja Star** — `https://bajastar.fishingreservations.com/sales/`. The marketing site
+(`bajastarsportfishing.com`) posts no dates; its "VIEW TRIP CALENDAR" link points here. This is the
+**same platform** the landings and the 11 long-range boats use, on the **.com** TLD rather than
+`.net` — which is the second time the blanket claim about that domain CAPTCHAing has proved wrong.
+Single page, no pagination, 32 trips spanning Dec 2026 → Dec 2027.
+
+Row grammar (visible text), identical in shape to a landing page:
+
+```
+Baja Star                       ← the boat label, which anchors the row
+BIG FISH HUNT OPEN CHARTER      ← trip name, sometimes two lines
+5.5 Day
+Fri. 12-11-2026   11:00 AM      ← departure date then time, separate lines
+Thu. 12-17-2026   6:00 AM       ← return date then time
+12                              ← capacity
+$3,750                          ← price, or a bare '-'
+5                               ← spots, or FULL / CALL
+```
+
+`parse_bajastar` anchors **forward** on the boat label instead of back-scanning from the date the way
+`parse_landing_page` does. Back-scanning loses a two-line trip name (`LARRY BROWN PRIVATE CHARTER` /
+`ROUNDTRIP CABO` → keeps only the second line) and can absorb the paragraph-long trip descriptions and
+standalone section headers the page prints between rows.
+
+**Cedros** — `https://cedrossportfishingwithtoro.com/calendar-<year>/`, one WordPress page per season.
+2026, 2027 and 2028 were published; 2029 was a 404. The refresh tries the current year and the two
+after it, so a new season appears on its own. A five-line stride:
+
+```
+May 13  -          ← start month/day, trailing dash
+May 16             ← end month/day
+(4 days)
+Spots Left: 1
+$3,350
+```
+
+No clock times and no trip total — `deptime` / `rettime` stay empty and the capacity is derived
+(D16). The page's own rule, carried into the trip name: a 4-day trip is 3.5 days fishing, a 5-day
+trip 4.5.
+
+## 12.4 Rules
+
+- A trip whose **return date has passed is dropped, not carried**. This surface has no Processing
+  Planner role, so a returned trip is only clutter — and it is what retires a finished season's
+  calendar page without anyone maintaining a year list. The first live run proved it: 151 Cedros rows
+  parsed, 101 kept, and the 50 dropped were exactly the 2026 season.
+- A trip that has **departed but not returned** is carried forward from the previous block and marked
+  in progress (`spots` −2), the same as the landings do.
+- `'ed'` flags and Ed's curated trip names survive a refresh, keyed on `(outfitIdx, dep)` — the same
+  contract `RAW` has, tested the same way.
+- The 60 % collapse guard runs **per outfit**; a stale or empty outfit keeps its previous rows.
+- An `OPEN CHARTER` is an ordinary open-boat trip anyone can buy a single spot on — 20 of Baja Star's
+  32 rows say it. Only a `CHARTER` that is *not* an open charter is closed (`spots` −1). Reading every
+  "charter" as closed would hide most of the schedule.
+
+## 12.5 Results, first run (2026-12-07)
+
+| | |
+|---|---|
+| Baja Star | 32 rows parsed, 32 kept, 0 unresolved |
+| Cedros | 151 rows parsed across 3 season pages, 101 kept (2026 all returned), 0 unresolved |
+| `BAJA` block | 133 rows, Dec 2026 → Nov 2028 |
+| Cedros capacity | 24, `capObserved` |
+| Python suite | 71 tests pass (24 new) |
+| jsdom suite | 7,061 assertions pass |
+| `check_rates.py` | no change |
+| `repo-check.py` | 0 FAIL, 0 WARN |
+
+One implementation defect found and fixed on the way: `js_rows` was hard-coded to `RAW`'s eight
+fields and silently truncated the 11-field Baja rows, so `read_baja_rows` returned nothing and the
+`'ed'`-flag carry-forward could not work. It now takes a `width`, defaulting to 8 so every existing
+caller is untouched.
+
+Verification note: gate 4 (open the page over `file://` and eyeball all four tabs) was run headlessly
+through jsdom rather than in a browser — both browser paths were unavailable in the build session.
+All four tabs render, all three stamps show their snapshot date and none is amber; the Baja cards,
+filters, badges and capacity-basis note were read out of the rendered DOM.
