@@ -15,7 +15,7 @@
 
 ## Dashboard
 - [index.html](index.html): GitHub Pages entry point — redirects to the dashboard file below.
-- [saltwater_trip_planner.html](saltwater_trip_planner.html): the entire dashboard — Trip Finder, Processing Planner, Baja Trips, and Processing Calculator tabs. Three auto-generated blocks: `RAW` (long-range, return dates derived from departure + trip length), `MULTI` (multi-day, return date/time as posted) and `BAJA` (Baja outfits, return date/time as published, no clock time where the outfit posts none). Three self-checking freshness stamps, `#lr-stamp`, `#multi-stamp` and `#baja-stamp`. Tests: `node test-multiday.js`, `python3 tests/test_refresh_multiday.py`.
+- [saltwater_trip_planner.html](saltwater_trip_planner.html): the entire dashboard — Trip Finder, Baja Trips, Processing Planner, Processing Calculator tabs, in that order (the two trip-browsing tabs first; `test-multiday.js` pins it). Three auto-generated blocks: `RAW` (long-range, return dates derived from departure + trip length), `MULTI` (multi-day, return date/time as posted) and `BAJA` (Baja outfits, return date/time as published, no clock time where the outfit posts none). Three self-checking freshness stamps, `#lr-stamp`, `#multi-stamp` and `#baja-stamp`. Tests: `node test-multiday.js`, `python3 tests/test_refresh_multiday.py`.
 
 ## Refresh
 - [refresh_multiday.py](refresh_multiday.py): headless refresh of ALL THREE trip-data blocks — the four landings into the MULTI-DAY block, all 11 long-range boats into the `RAW` block, and the two Baja outfits into the `BAJA` block. Writes data/; `--skip-longrange` and `--skip-baja` leave those blocks alone; tests in tests/. Run it with plain `python3`, not `python3 -I`.

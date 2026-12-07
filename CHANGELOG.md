@@ -45,6 +45,11 @@ Gitignored data/output files are never committed.
   `fishingreservations` domain CAPTCHAs automated requests was wrong on both TLDs.
 - `PipelineTests` in the Python suite now skips the Baja surface as well as the long-range one, so a
   missing fixture on another surface cannot report itself as a multi-day failure.
+- **Tab order is Trip Finder → Baja Trips → Processing Planner → Processing Calculator** (Ed's call
+  after seeing it live): the two trip-browsing tabs sit together, the two processing tabs after them.
+  Baja Trips first shipped in fourth place. `test-multiday.js` now pins the order of both the button
+  row and the content blocks, and asserts Trip Finder is still the tab that opens on load — the two
+  were independent before, so a panel could have been reordered without its button.
 
 ### Fixed
 - Nothing — no existing behaviour was broken by this change. Both existing suites pass unchanged

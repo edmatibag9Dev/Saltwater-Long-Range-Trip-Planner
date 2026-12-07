@@ -222,6 +222,18 @@ ok(OUTFITS.every(o => !BOATS.some(b => b.name === o.name)),
 const bajaTab = doc.getElementById("tab-baja");
 ok(bajaTab !== null, "the Baja Trips tab exists");
 ok(doc.querySelectorAll(".tab").length === 4, "there are four tabs");
+/* Tab order is Ed's, 2026-12-07: Baja Trips sits between Trip Finder and Processing Planner —
+   the two trip-browsing tabs together, with the processing tabs after them. The button row and
+   the content blocks must agree, or clicking a tab shows the wrong panel's neighbours. */
+const TAB_ORDER = ["finder", "baja", "planner", "calc"];
+const btnOrder = [...doc.querySelectorAll(".tab")]
+  .map(t => (/switchTab\('([a-z]+)'/.exec(t.getAttribute("onclick")) || [])[1]);
+ok(btnOrder.join() === TAB_ORDER.join(), `tab buttons read ${btnOrder.join(" → ")}`);
+const paneOrder = [...doc.querySelectorAll(".tab-content")].map(e => e.id.replace("tab-", ""));
+ok(paneOrder.join() === TAB_ORDER.join(), `tab panels read ${paneOrder.join(" → ")}`);
+ok(doc.querySelector(".tab").classList.contains("active") &&
+   doc.getElementById("tab-finder").classList.contains("active"),
+   "Trip Finder is still the tab that opens on load");
 window.eval("switchBajaMonth('" + bajaMonths[0] + "')");
 ok(doc.getElementById("baja-container").innerHTML.length > 0, "the Baja tab renders cards");
 const monthN = baja.filter(t => t.deptYm === bajaMonths[0]).length;

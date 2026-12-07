@@ -37,7 +37,7 @@ This dashboard was built to answer three questions at a glance:
 - **Volume indicators** — daily load flagged Light / Moderate / Heavy with color-coded bars (under 60 / 60–99 / 100+ anglers)
 - **Freshness stamps** — the header shows three snapshot dates separately, long-range, multi-day and Baja; each turns amber and names any source of its own whose data is older than 14 days or did not fetch cleanly
 - **Auto-expand** — heavy days (3+ boats) and your trip's return day expand on load
-- **Personal trip flag** — your trip is marked 📍 across the Trip Finder, Processing Planner and Baja tabs
+- **Personal trip flag** — your trip is marked 📍 on the Trip Finder, Baja Trips and Processing Planner tabs
 - **Invite/code flags** — trips requiring an invitation code are clearly marked ⚠️
 - **Derived return dates** — processing planner data is computed from departure date + trip duration, no manual entry needed
 - **Baja Trips tab** — two Baja outfits (Baja Star, a boat; Cedros Sportfishing with Toro, a lodge on Isla de Cedros), with the same month / availability / outfit / trip-length filtering Trip Finder uses, on its own buckets (≤3, 3.5–4, 4.5+ days) since Baja trips run 2.5–5.5 days. Never feeds the Processing Planner; returned trips are dropped, not carried
@@ -94,21 +94,6 @@ Open the hosted copy at https://edmatibag9dev.github.io/Saltwater-Long-Range-Tri
 - ⬜ Gray left border — charter or private, not open to general public
 - 🟠 Amber left border — your personal trip
 
-### Processing Planner Tab
-
-1. Click a **month button** to view boat returns for that month (months come from both fleets' schedules)
-2. Each day row shows: number of boats returning, the split (`2 LR · 6 MD` = long-range · multi-day), estimated total angler count, and a volume bar
-3. Click any **day row** to expand the details — long-range boats first (🚢, LR badge), then multi-day boats (🛥️, landing badge FL / HM / PL / SF) with trip type, departure, posted return time, and angler count. Chartered multi-day trips list no capacity on the landing pages, so they show the boat's usual capacity marked *(charter, est.)*
-4. **Heavy days (3+ boats) auto-expand on load** — these are your high-volume processing days
-5. Your personal trip return day is marked 📍 and auto-expands
-
-**Volume thresholds:**
-- 🟢 Light — under 60 anglers returning that day
-- 🟡 Moderate — 60–99 anglers returning
-- 🔴 Heavy — 100+ anglers returning
-
-Long-range boats return approximately **6:00–8:00 AM**. Multi-day boats are included only when their posted return time falls between **5:00 and 10:00 AM**; boats returning later in the day do not compete for the morning processing window and are excluded.
-
 ### Baja Trips Tab
 
 1. Pick a month — the buttons span every month with a trip posted, across both outfits and all
@@ -125,6 +110,21 @@ Long-range boats return approximately **6:00–8:00 AM**. Multi-day boats are in
 > This tab never feeds the Processing Planner, by design — neither outfit unloads in San Diego.
 > Returned trips are dropped rather than carried, which also retires a finished season's calendar
 > page without anyone editing a year list.
+
+### Processing Planner Tab
+
+1. Click a **month button** to view boat returns for that month (months come from both fleets' schedules)
+2. Each day row shows: number of boats returning, the split (`2 LR · 6 MD` = long-range · multi-day), estimated total angler count, and a volume bar
+3. Click any **day row** to expand the details — long-range boats first (🚢, LR badge), then multi-day boats (🛥️, landing badge FL / HM / PL / SF) with trip type, departure, posted return time, and angler count. Chartered multi-day trips list no capacity on the landing pages, so they show the boat's usual capacity marked *(charter, est.)*
+4. **Heavy days (3+ boats) auto-expand on load** — these are your high-volume processing days
+5. Your personal trip return day is marked 📍 and auto-expands
+
+**Volume thresholds:**
+- 🟢 Light — under 60 anglers returning that day
+- 🟡 Moderate — 60–99 anglers returning
+- 🔴 Heavy — 100+ anglers returning
+
+Long-range boats return approximately **6:00–8:00 AM**. Multi-day boats are included only when their posted return time falls between **5:00 and 10:00 AM**; boats returning later in the day do not compete for the morning processing window and are excluded.
 
 ### Processing Calculator Tab
 

@@ -231,8 +231,8 @@ table.matrix tr:last-child th, table.matrix tr:last-child td { border-bottom:non
 
 <div class="tabs">
   <div class="tab active" onclick="switchTab('finder',this)">🚢 Trip Finder</div>
-  <div class="tab" onclick="switchTab('planner',this)">🐟 Processing Planner</div>
   <div class="tab" onclick="switchTab('baja',this)">🇲🇽 Baja Trips</div>
+  <div class="tab" onclick="switchTab('planner',this)">🐟 Processing Planner</div>
   <div class="tab" onclick="switchTab('calc',this)">💲 Processing Calculator</div>
 </div>
 
@@ -286,27 +286,6 @@ table.matrix tr:last-child th, table.matrix tr:last-child td { border-bottom:non
 </div>
 </div>
 
-<!-- PROCESSING PLANNER -->
-<div id="tab-planner" class="tab-content">
-<div class="content">
-
-  <div class="disclaimer">
-    <strong>📊 Processing Planning:</strong> Shows every boat unloading each morning: the 11 long-range boats (returns derived from departure + trip length) plus multi-day boats of 1.5 days or longer from Fisherman's Landing, H&amp;M, Point Loma Sportfishing, and Seaforth that return between 5:00 and 10:00 AM (return times as posted by the landings). Angler count = listed capacity, or the boat's usual capacity for charters (actual may vary). 📍 marks your trip.
-  </div>
-
-  <div class="summary-bar">
-    <div class="stat-box"><div class="stat-num" id="p-boats">11</div><div class="stat-label">Boats (LR + multi-day)</div></div>
-    <div class="stat-box"><div class="stat-num" id="p-heavy">0</div><div class="stat-label">Heavy Days (3+)</div></div>
-    <div class="stat-box"><div class="stat-num" id="p-returns">0</div><div class="stat-label">Return Events</div></div>
-    <div class="stat-box"><div class="stat-num" id="p-peak">0</div><div class="stat-label">Peak Anglers/Day</div></div>
-  </div>
-
-  <div class="month-selector" id="planner-months"></div>
-  <div class="month-header" id="planner-header">Loading...</div>
-  <div id="planner-container"></div>
-</div>
-</div>
-
 <!-- BAJA TRIPS -->
 <div id="tab-baja" class="tab-content">
 <div class="content">
@@ -357,6 +336,27 @@ table.matrix tr:last-child th, table.matrix tr:last-child td { border-bottom:non
 
   <div id="baja-container"></div>
   <p class="assume-note" id="baja-assume"></p>
+</div>
+</div>
+
+<!-- PROCESSING PLANNER -->
+<div id="tab-planner" class="tab-content">
+<div class="content">
+
+  <div class="disclaimer">
+    <strong>📊 Processing Planning:</strong> Shows every boat unloading each morning: the 11 long-range boats (returns derived from departure + trip length) plus multi-day boats of 1.5 days or longer from Fisherman's Landing, H&amp;M, Point Loma Sportfishing, and Seaforth that return between 5:00 and 10:00 AM (return times as posted by the landings). Angler count = listed capacity, or the boat's usual capacity for charters (actual may vary). 📍 marks your trip.
+  </div>
+
+  <div class="summary-bar">
+    <div class="stat-box"><div class="stat-num" id="p-boats">11</div><div class="stat-label">Boats (LR + multi-day)</div></div>
+    <div class="stat-box"><div class="stat-num" id="p-heavy">0</div><div class="stat-label">Heavy Days (3+)</div></div>
+    <div class="stat-box"><div class="stat-num" id="p-returns">0</div><div class="stat-label">Return Events</div></div>
+    <div class="stat-box"><div class="stat-num" id="p-peak">0</div><div class="stat-label">Peak Anglers/Day</div></div>
+  </div>
+
+  <div class="month-selector" id="planner-months"></div>
+  <div class="month-header" id="planner-header">Loading...</div>
+  <div id="planner-container"></div>
 </div>
 </div>
 
