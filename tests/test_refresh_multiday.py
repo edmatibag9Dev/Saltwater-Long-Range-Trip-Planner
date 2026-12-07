@@ -809,6 +809,23 @@ class RateCheckTests(unittest.TestCase):
     def setUp(self):
         import check_rates
         self.cr = check_rates
+        # Every call goes through self.check(), which pins --data to a temp directory.
+        # Without it the suite wrote its own finding into the repo's
+        # data/rates_check.json: whichever test ran last won, so what got committed was
+        # a test artifact ("failed" / "no offline fixture"), not a real check. It also
+        # left the tree dirty, which aborts the next Sunday run with "dirty-tree".
+        self.addCleanup(setattr, check_rates, "DATA", check_rates.DATA)
+        d = tempfile.TemporaryDirectory()
+        self.addCleanup(d.cleanup)
+        self.data = Path(d.name)
+        self.out = self.data / "rates_check.json"
+
+    def check(self, *, html=None, offline=None):
+        """check_rates.main() with --data forced to this test's own directory."""
+        argv = ["--offline", str(FIX if offline is None else offline),
+                "--html", str(PLANNER if html is None else html),
+                "--data", str(self.data)]
+        return self.cr.main(argv)
 
     def test_stored_rates_are_read_from_the_dashboard(self):
         rate_date, stored = self.cr.stored_rates(PLANNER)
@@ -845,11 +862,11 @@ class RateCheckTests(unittest.TestCase):
             s = PLANNER.read_text(encoding="utf-8").replace("big:1.95", "big:9.99", 1)
             html.write_text(s, encoding="utf-8")
             before = html.read_text(encoding="utf-8")
-            code = self.cr.main(["--offline", str(FIX), "--html", str(html)])
+            code = self.check(html=html)
             self.assertEqual(code, 2)
             self.assertEqual(html.read_text(encoding="utf-8"), before,
                              "check_rates.py must never edit the dashboard")
-            out = json.loads((HERE.parent / "data" / "rates_check.json").read_text())
+            out = json.loads(self.out.read_text())
             self.assertEqual(out["outcome"], "changed")
             diffs = out["per_processor"]["fp"]["diffs"]
             self.assertEqual([(x["field"], x["stored"], x["scraped"]) for x in diffs],
@@ -859,11 +876,10 @@ class RateCheckTests(unittest.TestCase):
         """An unchanged re-check must not rewrite the file just to stamp a new ts.
         data/rates_check.json is not on the Sunday preflight's ignore list, so a dirty
         one from a mid-week run would abort the next scheduled job with 'dirty-tree'."""
-        out = HERE.parent / "data" / "rates_check.json"
-        self.cr.main(["--offline", str(FIX), "--html", str(PLANNER)])
-        first = out.read_bytes()
-        self.cr.main(["--offline", str(FIX), "--html", str(PLANNER)])
-        self.assertEqual(out.read_bytes(), first,
+        self.check()
+        first = self.out.read_bytes()
+        self.check()
+        self.assertEqual(self.out.read_bytes(), first,
                          "a no-change re-check rewrote rates_check.json")
 
     def test_a_real_change_still_rewrites_the_file(self):
@@ -871,17 +887,33 @@ class RateCheckTests(unittest.TestCase):
             html = Path(d) / "planner.html"
             html.write_text(PLANNER.read_text(encoding="utf-8").replace("big:1.95", "big:9.99", 1),
                             encoding="utf-8")
-            out = HERE.parent / "data" / "rates_check.json"
-            self.cr.main(["--offline", str(FIX), "--html", str(PLANNER)])
-            before = out.read_bytes()
-            self.cr.main(["--offline", str(FIX), "--html", str(html)])
-            self.assertNotEqual(out.read_bytes(), before)
-            self.assertEqual(json.loads(out.read_text())["outcome"], "changed")
-            self.cr.main(["--offline", str(FIX), "--html", str(PLANNER)])   # restore
+            self.check()
+            before = self.out.read_bytes()
+            self.check(html=html)
+            self.assertNotEqual(self.out.read_bytes(), before)
+            self.assertEqual(json.loads(self.out.read_text())["outcome"], "changed")
 
     def test_unreachable_pages_exit_four(self):
         with tempfile.TemporaryDirectory() as empty:
-            self.assertEqual(self.cr.main(["--offline", empty, "--html", str(PLANNER)]), 4)
+            self.assertEqual(self.check(offline=empty), 4)
+
+    def test_the_default_data_directory_is_still_the_repo_one(self):
+        """The Sunday task runs check_rates.py with no --data and then reads
+        data/rates_check.json. Pinning the default here is what stops the test
+        redirect from quietly moving where a production run writes."""
+        self.assertEqual(self.cr.DATA, HERE.parent / "data")
+
+    def test_the_suite_never_writes_the_repo_rates_file(self):
+        """The guard for the bug this redirect fixes: a run under --data must leave the
+        committed data/rates_check.json byte-identical. Before --data existed, every
+        test in this class overwrote it, so the repo shipped a test artifact."""
+        repo = HERE.parent / "data" / "rates_check.json"
+        before = repo.read_bytes() if repo.exists() else None
+        self.check()
+        self.assertTrue(self.out.exists(), "--data was ignored — nothing was written there")
+        after = repo.read_bytes() if repo.exists() else None
+        self.assertEqual(after, before,
+                         "a check with --data still wrote the repo's rates_check.json")
 
 
 if __name__ == "__main__":

@@ -24,6 +24,7 @@ Usage:
   python3 check_rates.py                  # live fetch, write data/rates_check.json
   python3 check_rates.py --offline DIR    # parse saved pages (fp*.html, fs*.html) in DIR
   python3 check_rates.py --html PATH      # planner HTML to read stored rates from
+  python3 check_rates.py --data DIR       # write rates_check.json there, not into ./data
 
 Exit codes: 0 no change · 2 a rate moved · 4 both pages failed to fetch
 """
@@ -39,6 +40,7 @@ from refresh_multiday import (FETCH_BUDGET_S, fetch, log, norm, now_local, read_
                               visible_lines, write_json)
 
 ROOT = Path(__file__).resolve().parent
+DATA = ROOT / "data"   # overridable with --data, same as refresh_multiday.py
 
 SOURCES = {
     "fp": {"name": "Fisherman's Processing", "url": "https://www.fishermansprocessing.com/"},
@@ -150,6 +152,9 @@ def stored_rates(html_path: Path) -> tuple[str, dict]:
 
 
 def run(args) -> int:
+    global DATA
+    if getattr(args, "data", None):
+        DATA = Path(args.data)
     started = now_local()
     deadline = time.monotonic() + FETCH_BUDGET_S
     html_path = Path(args.html)
@@ -205,7 +210,9 @@ def run(args) -> int:
     # data/rates_check.json is not on the Sunday preflight's ignore list — so a mid-week
     # check would abort the next scheduled run with "dirty-tree". The file answers "what
     # did we last find"; the heartbeat and refresh.log answer "when did we last look".
-    out = ROOT / "data" / "rates_check.json"
+    # The test suite passes --data at a temp directory for the same reason: a test's
+    # finding is not a finding, and it must never be what the repo ships.
+    out = DATA / "rates_check.json"
     new = {"ts": started.isoformat(), "outcome": outcome, "rate_date": rate_date,
            "per_processor": per}
     old = read_json(out, None)
@@ -222,6 +229,7 @@ def main(argv=None) -> int:
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--offline", metavar="DIR", help="parse saved fp*/fs* pages from DIR")
     ap.add_argument("--html", default=str(ROOT / "saltwater_trip_planner.html"))
+    ap.add_argument("--data", metavar="DIR", help="data directory (default: ./data)")
     return run(ap.parse_args(argv))
 
 

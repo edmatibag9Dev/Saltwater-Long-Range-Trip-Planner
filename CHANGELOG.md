@@ -52,8 +52,20 @@ Gitignored data/output files are never committed.
   were independent before, so a panel could have been reordered without its button.
 
 ### Fixed
-- Nothing — no existing behaviour was broken by this change. Both existing suites pass unchanged
-  (71 Python tests, 7,061 jsdom assertions), and `check_rates.py` still reports no change.
+- **`data/rates_check.json` held a test artifact, not a finding.** `RateCheckTests` ran
+  `check_rates.py` against the repo's own `data/`, so whichever test finished last left its
+  result there; the committed file read `outcome: "failed"` with `"no offline fixture"` — the
+  signature of the empty-directory test, which cannot happen in a real run. `check_rates.py`
+  now takes `--data DIR`, spelled and defaulted exactly as `refresh_multiday.py` spells it, so
+  a production run with no flag still writes `data/rates_check.json` and the Sunday task's
+  contract is untouched. Every test in the class goes through one helper that pins `--data` to
+  a temp directory, restores the module global afterwards, and is guarded by two new tests: one
+  pinning the default to the repo's `data/`, one asserting a redirected run leaves the committed
+  file byte-identical. The file now holds a real 2026-12-07 live check — both pages HTTP 200,
+  no diffs, `no-change`. This also removes a `dirty-tree` trap: the file is not on the Sunday
+  preflight's ignore list, so running the suite used to abort the next scheduled refresh.
+- Both suites pass at 73 Python tests and 7,064 jsdom assertions, and `check_rates.py` reports
+  no change against both live pages.
 
 ## [2026-11-08] — Put the long-range boats and the processor rates on the weekly schedule
 
