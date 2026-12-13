@@ -1,10 +1,33 @@
 {
-  "digest": "715cdbaacc2ef757",
+  "baja": {
+    "digest": "b441f5dd94375f6a",
+    "html_written": true,
+    "outcome": "landed",
+    "per_outfit": {
+      "bajastar": {
+        "error": "",
+        "kept": 32,
+        "pages": 1,
+        "raw": 32,
+        "status": "ok"
+      },
+      "cedros": {
+        "error": "",
+        "kept": 101,
+        "pages": 3,
+        "raw": 152,
+        "status": "ok"
+      }
+    },
+    "rows_kept": 133,
+    "unresolved": 1
+  },
+  "digest": "9fb682e5a4617571",
   "dry_run": false,
   "html_written": true,
   "longrange": {
-    "digest": "72db06e58d4cefaa",
-    "dropped_future": 2,
+    "digest": "cfe3d7400c47c02c",
+    "dropped_future": 1,
     "html_written": true,
     "outcome": "landed",
     "per_boat": {
@@ -12,7 +35,7 @@
         "error": "",
         "kept": 85,
         "name": "American Angler",
-        "raw": 52,
+        "raw": 51,
         "status": "ok",
         "unresolved": 0
       },
@@ -20,7 +43,7 @@
         "error": "",
         "kept": 69,
         "name": "Excel",
-        "raw": 41,
+        "raw": 40,
         "status": "ok",
         "unresolved": 0
       },
@@ -34,7 +57,7 @@
       },
       "intrepid": {
         "error": "",
-        "kept": 59,
+        "kept": 60,
         "name": "Intrepid",
         "raw": 49,
         "status": "ok",
@@ -44,7 +67,7 @@
         "error": "",
         "kept": 137,
         "name": "Polaris Supreme",
-        "raw": 87,
+        "raw": 86,
         "status": "ok",
         "unresolved": 0
       },
@@ -52,7 +75,7 @@
         "error": "",
         "kept": 75,
         "name": "Royal Polaris",
-        "raw": 48,
+        "raw": 47,
         "status": "ok",
         "unresolved": 0
       },
@@ -76,7 +99,7 @@
         "error": "",
         "kept": 97,
         "name": "Shogun",
-        "raw": 60,
+        "raw": 59,
         "status": "ok",
         "unresolved": 0
       },
@@ -92,88 +115,88 @@
         "error": "",
         "kept": 82,
         "name": "Vagabond",
-        "raw": 43,
+        "raw": 42,
         "status": "ok",
         "unresolved": 0
       }
     },
-    "prev_rows_kept": 906,
-    "rows_kept": 907,
+    "prev_rows_kept": 907,
+    "rows_kept": 908,
     "unresolved": 1
   },
   "multiday": {
-    "digest": "715cdbaacc2ef757",
+    "digest": "9fb682e5a4617571",
     "html_written": true,
     "outcome": "landed",
     "per_landing": {
       "FL": {
         "error": "",
-        "kept": 355,
+        "kept": 360,
         "pages": 14,
-        "raw": 651,
+        "raw": 632,
         "status": "ok"
       },
       "HM": {
         "error": "",
-        "kept": 330,
+        "kept": 328,
         "pages": 1,
-        "raw": 583,
+        "raw": 563,
         "status": "ok"
       },
       "PL": {
         "error": "",
-        "kept": 105,
-        "pages": 18,
-        "raw": 352,
+        "kept": 0,
+        "pages": 17,
+        "raw": 644,
         "status": "ok"
       },
       "SF": {
         "error": "",
-        "kept": 8,
-        "pages": 8,
-        "raw": 174,
+        "kept": 4,
+        "pages": 6,
+        "raw": 145,
         "status": "ok"
       }
     },
-    "prev_rows_kept": 512,
-    "rows_carried": 6,
-    "rows_kept": 798,
-    "rows_raw": 1758
+    "prev_rows_kept": 798,
+    "rows_carried": 5,
+    "rows_kept": 692,
+    "rows_raw": 1909
   },
   "outcome": "landed",
   "per_landing": {
     "FL": {
       "error": "",
-      "kept": 355,
+      "kept": 360,
       "pages": 14,
-      "raw": 651,
+      "raw": 632,
       "status": "ok"
     },
     "HM": {
       "error": "",
-      "kept": 330,
+      "kept": 328,
       "pages": 1,
-      "raw": 583,
+      "raw": 563,
       "status": "ok"
     },
     "PL": {
       "error": "",
-      "kept": 105,
-      "pages": 18,
-      "raw": 352,
+      "kept": 0,
+      "pages": 17,
+      "raw": 644,
       "status": "ok"
     },
     "SF": {
       "error": "",
-      "kept": 8,
-      "pages": 8,
-      "raw": 174,
+      "kept": 4,
+      "pages": 6,
+      "raw": 145,
       "status": "ok"
     }
   },
-  "prev_rows_kept": 512,
-  "rows_carried": 6,
-  "rows_kept": 798,
-  "rows_raw": 1758,
-  "ts": "2026-12-06T07:22:24-08:00"
+  "prev_rows_kept": 798,
+  "rows_carried": 5,
+  "rows_kept": 692,
+  "rows_raw": 1909,
+  "ts": "2026-12-13T07:21:45-08:00"
 }

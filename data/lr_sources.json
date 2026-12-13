@@ -4,10 +4,10 @@
     "http": [
       200
     ],
-    "last_good": "2026-12-06",
+    "last_good": "2026-12-13",
     "name": "American Angler",
     "rows_kept": 85,
-    "rows_raw": 52,
+    "rows_raw": 51,
     "slug": "americanangler",
     "status": "ok",
     "unresolved": 0
@@ -17,10 +17,10 @@
     "http": [
       200
     ],
-    "last_good": "2026-12-06",
+    "last_good": "2026-12-13",
     "name": "Excel",
     "rows_kept": 69,
-    "rows_raw": 41,
+    "rows_raw": 40,
     "slug": "excel",
     "status": "ok",
     "unresolved": 0
@@ -30,7 +30,7 @@
     "http": [
       200
     ],
-    "last_good": "2026-12-06",
+    "last_good": "2026-12-13",
     "name": "Independence",
     "rows_kept": 67,
     "rows_raw": 39,
@@ -43,9 +43,9 @@
     "http": [
       200
     ],
-    "last_good": "2026-12-06",
+    "last_good": "2026-12-13",
     "name": "Intrepid",
-    "rows_kept": 59,
+    "rows_kept": 60,
     "rows_raw": 49,
     "slug": "intrepid",
     "status": "ok",
@@ -56,10 +56,10 @@
     "http": [
       200
     ],
-    "last_good": "2026-12-06",
+    "last_good": "2026-12-13",
     "name": "Polaris Supreme",
     "rows_kept": 137,
-    "rows_raw": 87,
+    "rows_raw": 86,
     "slug": "polarissupreme",
     "status": "ok",
     "unresolved": 0
@@ -69,10 +69,10 @@
     "http": [
       200
     ],
-    "last_good": "2026-12-06",
+    "last_good": "2026-12-13",
     "name": "Royal Polaris",
     "rows_kept": 75,
-    "rows_raw": 48,
+    "rows_raw": 47,
     "slug": "royalpolaris",
     "status": "ok",
     "unresolved": 0
@@ -82,7 +82,7 @@
     "http": [
       200
     ],
-    "last_good": "2026-12-06",
+    "last_good": "2026-12-13",
     "name": "Royal Star",
     "rows_kept": 81,
     "rows_raw": 48,
@@ -95,7 +95,7 @@
     "http": [
       200
     ],
-    "last_good": "2026-12-06",
+    "last_good": "2026-12-13",
     "name": "Searcher",
     "rows_kept": 68,
     "rows_raw": 54,
@@ -108,10 +108,10 @@
     "http": [
       200
     ],
-    "last_good": "2026-12-06",
+    "last_good": "2026-12-13",
     "name": "Shogun",
     "rows_kept": 97,
-    "rows_raw": 60,
+    "rows_raw": 59,
     "slug": "shogun",
     "status": "ok",
     "unresolved": 0
@@ -121,7 +121,7 @@
     "http": [
       200
     ],
-    "last_good": "2026-12-06",
+    "last_good": "2026-12-13",
     "name": "Spirit of Adv.",
     "rows_kept": 87,
     "rows_raw": 46,
@@ -134,10 +134,10 @@
     "http": [
       200
     ],
-    "last_good": "2026-12-06",
+    "last_good": "2026-12-13",
     "name": "Vagabond",
     "rows_kept": 82,
-    "rows_raw": 43,
+    "rows_raw": 42,
     "slug": "vagabond",
     "status": "ok",
     "unresolved": 0

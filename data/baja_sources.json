@@ -3,7 +3,7 @@
     "http": [
       200
     ],
-    "last_good": "2026-12-07",
+    "last_good": "2026-12-13",
     "name": "Baja Star",
     "pages": 1,
     "rows_kept": 32,
@@ -18,11 +18,11 @@
       200,
       200
     ],
-    "last_good": "2026-12-07",
+    "last_good": "2026-12-13",
     "name": "Cedros w/ Toro",
     "pages": 3,
     "rows_kept": 101,
-    "rows_raw": 151,
+    "rows_raw": 152,
     "status": "ok"
   }
 }
