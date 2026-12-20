@@ -34,3 +34,5 @@
 {"ts": "2026-12-06T07:22:24-08:00", "outcome": "landed", "multiday": {"outcome": "landed", "kept": 798, "raw": 1758, "html": true, "per_landing": {"FL": "ok:355", "SF": "ok:8", "PL": "ok:105", "HM": "ok:330"}}, "longrange": {"outcome": "landed", "kept": 907, "unresolved": 1, "html": true}}
 2026-12-06T08:24:58-07:00 ping=webhook
 {"ts": "2026-12-13T07:21:45-08:00", "outcome": "landed", "multiday": {"outcome": "landed", "kept": 692, "raw": 1909, "html": true, "per_landing": {"FL": "ok:360", "SF": "ok:4", "PL": "ok:0", "HM": "ok:328"}}, "longrange": {"outcome": "landed", "kept": 908, "unresolved": 1, "html": true}, "baja": {"outcome": "landed", "kept": 133, "unresolved": 1, "html": true}}
+2026-12-13T08:25:00-07:00 ping=webhook
+{"ts": "2026-12-20T07:22:38-08:00", "outcome": "landed", "multiday": {"outcome": "landed", "kept": 768, "raw": 2014, "html": true, "per_landing": {"FL": "ok:377", "SF": "ok:11", "PL": "ok:0", "HM": "ok:380"}}, "longrange": {"outcome": "landed", "kept": 911, "unresolved": 1, "html": true}, "baja": {"outcome": "landed", "kept": 132, "unresolved": 0, "html": true}}

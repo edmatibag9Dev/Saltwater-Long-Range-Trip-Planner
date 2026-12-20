@@ -262,11 +262,11 @@ platform above, the same one the landings and long-range boats use. Cedros publi
 season (2026–2028 at the last check; 2029 was a 404); the refresh tries the current year and the two
 after it, so a new season appears on its own.
 
-**Last multi-day refresh:** 2026-12-13 (updated automatically by `refresh_multiday.py`)
+**Last multi-day refresh:** 2026-12-20 (updated automatically by `refresh_multiday.py`)
 
-**Last long-range refresh:** 2026-12-13 (updated automatically by `refresh_multiday.py`)
+**Last long-range refresh:** 2026-12-20 (updated automatically by `refresh_multiday.py`)
 
-**Last Baja refresh:** 2026-12-13 (updated automatically by `refresh_multiday.py`)
+**Last Baja refresh:** 2026-12-20 (updated automatically by `refresh_multiday.py`)
 
 Calibration source for past days: https://www.sandiegofishreports.com/dock_totals/boats.php?date=YYYY-MM-DD (boats by landing with anglers and trip type).
 

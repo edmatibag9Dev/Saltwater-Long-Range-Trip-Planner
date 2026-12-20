@@ -1,7 +1,8 @@
 {
   "FL": {
-    "fetched_at": "2026-12-13T07:21:45-08:00",
+    "fetched_at": "2026-12-20T07:22:38-08:00",
     "http": [
+      200,
       200,
       200,
       200,
@@ -17,29 +18,28 @@
       200,
       200
     ],
-    "last_good": "2026-12-13",
+    "last_good": "2026-12-20",
     "name": "Fisherman's Landing",
-    "pages": 14,
-    "rows_kept": 360,
-    "rows_raw": 632,
+    "pages": 15,
+    "rows_kept": 377,
+    "rows_raw": 691,
     "status": "ok"
   },
   "HM": {
-    "fetched_at": "2026-12-13T07:21:45-08:00",
+    "fetched_at": "2026-12-20T07:22:38-08:00",
     "http": [
       200
     ],
-    "last_good": "2026-12-13",
+    "last_good": "2026-12-20",
     "name": "H&M Landing",
     "pages": 1,
-    "rows_kept": 328,
-    "rows_raw": 563,
+    "rows_kept": 380,
+    "rows_raw": 643,
     "status": "ok"
   },
   "PL": {
-    "fetched_at": "2026-12-13T07:21:45-08:00",
+    "fetched_at": "2026-12-20T07:22:38-08:00",
     "http": [
-      200,
       200,
       200,
       200,
@@ -57,16 +57,17 @@
       200,
       200
     ],
-    "last_good": "2026-12-13",
+    "last_good": "2026-12-20",
     "name": "Point Loma Sportfishing",
-    "pages": 17,
+    "pages": 16,
     "rows_kept": 0,
-    "rows_raw": 644,
+    "rows_raw": 606,
     "status": "ok"
   },
   "SF": {
-    "fetched_at": "2026-12-13T07:21:45-08:00",
+    "fetched_at": "2026-12-20T07:22:38-08:00",
     "http": [
+      200,
       200,
       200,
       200,
@@ -74,11 +75,11 @@
       200,
       200
     ],
-    "last_good": "2026-12-13",
+    "last_good": "2026-12-20",
     "name": "Seaforth",
-    "pages": 6,
-    "rows_kept": 4,
-    "rows_raw": 145,
+    "pages": 7,
+    "rows_kept": 11,
+    "rows_raw": 150,
     "status": "ok"
   }
 }
