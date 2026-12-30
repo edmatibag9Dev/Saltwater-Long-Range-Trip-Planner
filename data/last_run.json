@@ -1,6 +1,6 @@
 {
   "baja": {
-    "digest": "066221f9bd542562",
+    "digest": "7c4e3a400fb708e3",
     "html_written": true,
     "outcome": "landed",
     "per_outfit": {
@@ -22,12 +22,12 @@
     "rows_kept": 132,
     "unresolved": 0
   },
-  "digest": "1ab7464821bb6ca6",
+  "digest": "e18d51c8521e0be1",
   "dry_run": false,
   "html_written": true,
   "longrange": {
-    "digest": "0be1ea6e9d4bb0d4",
-    "dropped_future": 1,
+    "digest": "4276c145d4d87daf",
+    "dropped_future": 0,
     "html_written": true,
     "outcome": "landed",
     "per_boat": {
@@ -67,7 +67,7 @@
         "error": "",
         "kept": 137,
         "name": "Polaris Supreme",
-        "raw": 84,
+        "raw": 83,
         "status": "ok",
         "unresolved": 0
       },
@@ -77,13 +77,13 @@
         "name": "Royal Polaris",
         "raw": 45,
         "status": "ok",
-        "unresolved": 0
+        "unresolved": 1
       },
       "royalstar": {
         "error": "",
         "kept": 81,
         "name": "Royal Star",
-        "raw": 48,
+        "raw": 47,
         "status": "ok",
         "unresolved": 1
       },
@@ -120,83 +120,83 @@
         "unresolved": 0
       }
     },
-    "prev_rows_kept": 908,
+    "prev_rows_kept": 911,
     "rows_kept": 911,
-    "unresolved": 1
+    "unresolved": 2
   },
   "multiday": {
-    "digest": "1ab7464821bb6ca6",
+    "digest": "e18d51c8521e0be1",
     "html_written": true,
-    "outcome": "landed",
+    "outcome": "partial",
     "per_landing": {
       "FL": {
-        "error": "",
+        "error": "http 404 on page 1",
         "kept": 377,
-        "pages": 15,
-        "raw": 691,
-        "status": "ok"
+        "pages": 0,
+        "raw": 377,
+        "status": "stale"
       },
       "HM": {
         "error": "",
-        "kept": 380,
+        "kept": 416,
         "pages": 1,
-        "raw": 643,
+        "raw": 656,
         "status": "ok"
       },
       "PL": {
         "error": "",
-        "kept": 0,
+        "kept": 101,
         "pages": 16,
-        "raw": 606,
+        "raw": 310,
         "status": "ok"
       },
       "SF": {
         "error": "",
-        "kept": 11,
-        "pages": 7,
-        "raw": 150,
+        "kept": 7,
+        "pages": 5,
+        "raw": 117,
         "status": "ok"
       }
     },
-    "prev_rows_kept": 692,
-    "rows_carried": 5,
-    "rows_kept": 768,
-    "rows_raw": 2014
+    "prev_rows_kept": 768,
+    "rows_carried": 0,
+    "rows_kept": 901,
+    "rows_raw": 1460
   },
-  "outcome": "landed",
+  "outcome": "partial",
   "per_landing": {
     "FL": {
-      "error": "",
+      "error": "http 404 on page 1",
       "kept": 377,
-      "pages": 15,
-      "raw": 691,
-      "status": "ok"
+      "pages": 0,
+      "raw": 377,
+      "status": "stale"
     },
     "HM": {
       "error": "",
-      "kept": 380,
+      "kept": 416,
       "pages": 1,
-      "raw": 643,
+      "raw": 656,
       "status": "ok"
     },
     "PL": {
       "error": "",
-      "kept": 0,
+      "kept": 101,
       "pages": 16,
-      "raw": 606,
+      "raw": 310,
       "status": "ok"
     },
     "SF": {
       "error": "",
-      "kept": 11,
-      "pages": 7,
-      "raw": 150,
+      "kept": 7,
+      "pages": 5,
+      "raw": 117,
       "status": "ok"
     }
   },
-  "prev_rows_kept": 692,
-  "rows_carried": 5,
-  "rows_kept": 768,
-  "rows_raw": 2014,
-  "ts": "2026-12-20T07:22:38-08:00"
+  "prev_rows_kept": 768,
+  "rows_carried": 0,
+  "rows_kept": 901,
+  "rows_raw": 1460,
+  "ts": "2026-12-30T08:42:31-08:00"
 }
