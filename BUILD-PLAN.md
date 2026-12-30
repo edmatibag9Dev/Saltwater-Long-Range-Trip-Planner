@@ -466,3 +466,27 @@ One cosmetic gap, left as it is on Ed's call: no row in today's data has `avail 
 navy "Call for availability" badge and its legend swatch are present but unexercised. The code path
 is correct and waiting for Baja Star to print `CALL` again; the legend advertises a state the
 current 133 rows do not contain, and keeping it that way is deliberate — see D18.
+
+---
+
+# §13 — Refresh repair (2026-12-30)
+
+The 2026-12-27 run failed `test-multiday.js` and published nothing. Three separate causes:
+
+| Finding | Evidence | Fix |
+|---|---|---|
+| Fisherman's Landing answered 404, so its rows were kept and marked stale. The page then turned amber as designed, but the test expected amber only from age | Same URL served its 14-page schedule on 2026-12-30 (pages 1, 2 and 14 read); the 404 is treated as temporary. Reproduced: the old assertion fails on a one-landing-stale page | The test now applies the page's own rule (not ok, or older than 14 days), as the other two stamps' tests already did. This is F1 as written: healthy landings publish |
+| Baja Star posts its 2027-12-01 trip with no name | Read on its live page 2026-12-30 | `baja_name`: last published name if return date and length match, else "N-Day Trip"; the CSV note says `name-missing` |
+| Point Loma kept 0 trips from 2026-12-13 while reporting `ok` | Every raw row from 2026-12-13 on has trip type "Departs" and no return date | `strip_labels` reduces the labelled layout to the old one |
+
+**New net.** F3 promised a hold when a landing drops to 0 while returning 200, but the script never
+had one, which is why Point Loma failed silently. `unreadable_reason` marks a landing stale when more
+than half its rows have no return date/time. It is judged on the rows themselves, not against last
+week, so it still fires when last week was already 0.
+
+**Trade-off, stated.** Publishing with a stale landing means that landing's trips can be a week or
+more old. The amber stamp names it. Blocking instead froze every other source for one bad one.
+
+**After a failed run, restore `data/` and `README.md` as well as the page.** Reverting only the HTML
+leaves the CSVs ahead of it, so the suite fails on row counts and the next preflight aborts with
+`dirty-tree`.

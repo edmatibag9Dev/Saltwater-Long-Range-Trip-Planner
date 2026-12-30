@@ -4,6 +4,25 @@ All notable changes to the Saltwater Long Range Trip Planner. Newest first.
 Format follows [Keep a Changelog](https://keepachangelog.com/); dates are America/Los_Angeles.
 Gitignored data/output files are never committed.
 
+## [2026-12-30] — Refresh repair
+
+### Fixed
+- **Point Loma's trips are back.** The landing redesigned its schedule between 2026-12-06 and
+  2026-12-13 and put a label ("Departs", "Returns", "Load"…) before every value. The parser read the
+  labels as data and kept 0 trips for three weeks. `strip_labels` handles the new layout; pages
+  without labels are untouched.
+- **One stale landing no longer blocks the publish.** `test-multiday.js` expected the multi-day stamp
+  to turn amber only from age, while the page also turns it amber for a stale landing. It now tests
+  the page's own rule, and always exercises the stale case.
+- **A Baja trip posted with no name no longer fails the page tests.** It keeps its last published
+  name when the return date and length match, otherwise it reads "5.5-Day Trip".
+- A landing's placeholder load of 0 is no longer stored as a boat's capacity.
+
+### Added
+- **A landing whose layout cannot be read is marked stale, not `ok`**: more than half its rows with no
+  return date/time keeps last week's trips and names the landing in the amber stamp.
+- 8 Python tests and a fixture for the new Point Loma layout, reconstructed from the live page.
+
 ## [2026-12-07] — Baja Trips tab
 
 ### Added

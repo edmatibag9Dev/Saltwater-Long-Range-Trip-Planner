@@ -34,7 +34,8 @@ Safety nets (BUILD-PLAN §10):
   * per-request timeout 30 s, 2 retries (10 s, 30 s backoff), 1.5 s spacing between pages
   * each surface gets its own 10-minute fetch budget
   * a landing or boat that fails, CAPTCHAs, or parses to 0 rows keeps its previous rows
-    and is marked stale
+    and is marked stale; so does a landing where most rows have no return date/time, which
+    is what a page redesign looks like (Point Loma, December 2026)
   * multi-day: kept rows below 60 % of the previous run → HOLD (CSV to data/hold/)
   * long-range and baja: the same 60 % collapse guard, judged PER BOAT and PER OUTFIT, so
     one source emptying cannot hide behind the others
@@ -92,6 +93,7 @@ MAX_PAGES = 60
 MIN_DAYS = 1.5
 RET_WINDOW = (dt.time(5, 0), dt.time(10, 0))
 HOLD_RATIO = 0.60
+UNREADABLE_RATIO = 0.50  # share of a landing's rows with no return date/time that marks it stale
 DEFAULT_CAP = 20  # matches the planner's charter default when a boat has no known capacity
 # Share of scraped long-range rows that may fail lr_row_ok before the run counts as partial.
 UNRESOLVED_PARTIAL_RATIO = 0.05
@@ -208,7 +210,9 @@ def parse_landing_page(code: str, page: str, src: str) -> list[dict]:
     """Positional parser for the fishingreservations.net-style schedule pages.
     Row grammar (visible text): [boat] [trip type] [tags…] [dep date] [Check In…]? [dep time]
                                [ret date] [ret time]? then either 'Chartered' or [cap] [$price] [spots]."""
-    L = visible_lines(page)
+    raw_lines = visible_lines(page)
+    L = strip_labels(raw_lines)
+    labelled = L is not raw_lines
     known = boat_options(page)
     rows: list[dict] = []
     i = 0
@@ -254,6 +258,9 @@ def parse_landing_page(code: str, page: str, src: str) -> list[dict]:
         if k < len(L) and L[k] == "Chartered":
             spots = "Chartered"
             k += 1
+        elif labelled and L[k:k + 3] == ["-", "-", "-"]:
+            spots = "Chartered" if "charter" in norm(ttype) else ""
+            k += 3
         else:
             if k < len(L) and re.fullmatch(r"\d+", L[k]):
                 cap = L[k]
@@ -268,6 +275,45 @@ def parse_landing_page(code: str, page: str, src: str) -> list[dict]:
                          ret=ret, rettime=rettime, cap=cap, spots=spots, price=price, src=src))
         i = k
     return rows
+
+
+# Point Loma relaunched its schedule between 2026-12-06 and 2026-12-13. Each value now sits
+# behind its own label line, which the positional grammar above read as data: "Departs" became
+# the trip type and "Returns" hid the return date, so every row failed keep() for three weeks.
+#     New Lo-An / 2 Day / Departs / Wed. 5-5-2027 / 10:00 AM / Returns / Fri. 5-7-2027 /
+#     6:00 AM / Load / 25 / Price / $879.75 / Spots / 23          (a charter prints "-" x 3)
+LABEL_RE = re.compile(r"^(Departs|Returns|Load|Price|Spots)\b\s*:?\s*(.*)$")
+LABEL_VALUE_RE = re.compile(r"^(?:|-|\$[\d,.]+|\d+|Full|Waitlist Only|Sold Out|"
+                            r"(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)\. \d.*)$")
+DATE_TIME_RE = re.compile(r"^([A-Z][a-z]{2}\. \d{1,2}-\d{1,2}-20\d\d)\s+(\d{1,2}:\d{2} [AP]M)$")
+
+
+def strip_labels(lines: list[str]) -> list[str]:
+    """Reduce the labelled layout to the unlabelled one. A page with no "Departs" label is
+    returned as is, so Fisherman's and Seaforth are never touched. Values glued to a label
+    ("Load25") or a date glued to its time are split, whichever way the markup nests them."""
+    if not any(re.match(r"^Departs\b", l) for l in lines):
+        return lines
+    out: list[str] = []
+    for l in lines:
+        m = re.match(r"^(Load|Price|Spots)(?=[\d$-]|Full|Wait|Sold)(.*)$", l) or LABEL_RE.match(l)
+        if m and LABEL_VALUE_RE.match(m.group(2).strip()):
+            l = m.group(2).strip()
+            if not l:
+                continue
+        dtm = DATE_TIME_RE.match(l)
+        out += [dtm.group(1), dtm.group(2)] if dtm else [l]
+    return out
+
+
+def unreadable_reason(rows: list[dict]) -> str:
+    """Why a landing's rows look misparsed, or "". A healthy page posts a return date and time
+    on nearly every row (0 of 1,483 rows lacked one at the other three landings on 2026-12-20,
+    25 of 352 at Point Loma on 2026-12-06), so a majority without one is a layout change."""
+    bad = sum(1 for r in rows if not r.get("ret") or not r.get("rettime"))
+    if bad > UNREADABLE_RATIO * len(rows):
+        return f"page layout changed? {bad} of {len(rows)} rows have no return date/time"
+    return ""
 
 
 def has_next_page(page: str, page_no: int) -> bool:
@@ -413,6 +459,8 @@ def write_json(path: Path, obj) -> None:
 def apply_capacity(rows: list[dict], cap_table: dict) -> dict:
     """Fill missing capacities from the per-boat max seen (this run ∪ persisted table)."""
     for r in rows:
+        if r.get("cap") == "0":  # a placeholder load on an unopened trip, not a capacity
+            r["cap"] = ""
         if r.get("cap"):
             key = f"{r['landing']}|{norm(r['boat'])}"
             cap_table[key] = max(int(cap_table.get(key, 0)), int(r["cap"]))
@@ -1100,6 +1148,18 @@ def parse_cedros(page: str, src: str, year: int, label: str = "Cedros w/ Toro",
     return rows
 
 
+def baja_name(r: dict, old: dict | None) -> str:
+    """The page's trip name, or a stand-in when the outfit left it blank (Baja Star's
+    2027-12-01 trip since 2026-12-27). The name we last published is used only if the return
+    date and length also match, so it is the same trip; otherwise the length describes it."""
+    if (r.get("name") or "").strip():
+        return r["name"]
+    if old and old.get("name") and old.get("ret") == r.get("ret") \
+            and float(old["days"]) == float(r["days"]):
+        return old["name"]
+    return f"{float(r['days']):g}-Day Trip"
+
+
 def baja_spots(avail: str, name: str, has_price: bool, cap: int | None) -> int | None:
     """Map a Baja availability cell to the BAJA spots encoding, or None if unreadable.
 
@@ -1260,10 +1320,14 @@ def run_baja(args, started: dt.datetime, deadline: float, html_path: Path) -> di
         if info["status"] == "ok":
             for r in raw:
                 cap = int(r["cap"]) if str(r.get("cap", "")).isdigit() else None
-                spots = baja_spots(r.get("spots", ""), r.get("name", ""),
-                                   bool(r.get("price")), cap)
                 key = (idx, r["dep"])
                 old = prev_by_key.get(key)
+                named = bool((r.get("name") or "").strip())
+                r = dict(r, name=baja_name(r, old))
+                if not named:
+                    log(f"  BAJA {o['name']}: {r['dep']} has no name on the page, "
+                        f"published as {r['name']!r}")
+                spots = baja_spots(r.get("spots", ""), r["name"], bool(r.get("price")), cap)
                 if spots is None:
                     # Publish nothing we could not read: keep the previous row if there is
                     # one, and count it as unresolved rather than guessing an availability.
@@ -1285,7 +1349,8 @@ def run_baja(args, started: dt.datetime, deadline: float, html_path: Path) -> di
                                  deptime=r.get("deptime", ""), ret=r.get("ret", ""),
                                  rettime=r.get("rettime", ""), days=r["days"], cap=cap,
                                  spots=spots, price=r.get("price", ""),
-                                 flags=sorted(flags), src=r.get("src", ""), note=""))
+                                 flags=sorted(flags), src=r.get("src", ""),
+                                 note="" if named else "name-missing"))
             fresh_keys = {(int(x["idx"]), x["dep"]) for x in rows}
             # An outfit drops a trip from its page the moment it departs, so a party already
             # at sea is invisible to the fetch. Carry those forward and mark them in progress.
@@ -1401,6 +1466,9 @@ def run(args) -> int:
                     time.sleep(PAGE_SPACING_S)
             if not rows:
                 raise RuntimeError("parsed 0 rows")
+            why = unreadable_reason(rows)
+            if why:
+                raise RuntimeError(why)
             info["rows_raw"] = len(rows)
             info["last_good"] = started.strftime("%Y-%m-%d")
         except Exception as e:

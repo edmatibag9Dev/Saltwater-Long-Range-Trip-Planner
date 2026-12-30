@@ -122,8 +122,22 @@ for (const ym of finderMonths) {
 const stamp = doc.getElementById("multi-stamp");
 ok(stamp && stamp.textContent.includes(MULTI_AS_OF), "multi-day stamp shows snapshot date");
 ok(stamp && stamp.textContent.includes("4 landings"), "multi-day stamp names 4 landings");
-const daysOld = (Date.now() - new Date(MULTI_AS_OF + "T12:00:00")) / 86400000;
-ok(stamp.classList.contains("stamp-warn") === (daysOld > 14), `stale banner state matches age (${daysOld.toFixed(0)} d)`);
+/* Same rule as sections 7 and 8: amber when any landing is not ok or older than 14 days. This
+   used to compare against age alone, so one stale landing on a fresh page failed the suite and
+   blocked the publish (2026-12-27), against BUILD-PLAN F1, which ships the healthy landings. */
+const isStale = s => !s.as_of || s.status !== "ok" || (Date.now() - new Date(s.as_of + "T12:00:00")) / 86400000 > 14;
+const mdStale = Object.values(MULTI_SOURCES).filter(isStale);
+ok(stamp.classList.contains("stamp-warn") === (mdStale.length > 0),
+   `multi-day stale banner matches the per-landing statuses (stale: ${mdStale.map(s => s.label).join(", ") || "none"})`);
+ok(mdStale.every(s => stamp.textContent.includes(s.label)), "every stale landing is named in the banner");
+{ // and always exercise the stale case, whatever this week's data looks like
+  const src = JSON.parse(JSON.stringify(MULTI_SOURCES));
+  src.FL.status = "stale";
+  const page = html.replace(/const MULTI_SOURCES = .*;/, () => "const MULTI_SOURCES = " + JSON.stringify(src) + ";");
+  const el = new JSDOM(page, { runScripts: "dangerously" }).window.document.getElementById("multi-stamp");
+  ok(el.classList.contains("stamp-warn") && el.textContent.includes(src.FL.label),
+     "a stale landing turns the multi-day banner amber and is named");
+}
 ok(doc.querySelector(".header p").textContent.includes("11 boats"), "header names 11 long-range boats");
 ok(doc.getElementById("p-boats").textContent === `11 + ${mdBoats.size}`, `boats stat reads "11 + ${mdBoats.size}"`);
 

@@ -69,6 +69,66 @@ class ParserTests(unittest.TestCase):
         self.assertTrue(r["cap"].isdigit() and int(r["cap"]) > 0)
 
 
+class PointLomaLabelledLayoutTests(unittest.TestCase):
+    """Point Loma's December 2026 redesign put a label line before every value, and the refresh
+    kept 0 of its trips for three weeks while reporting the landing as ok. The fixture is
+    reconstructed from the live page's facts and label order, not a saved page."""
+    PAGE = (FIX / "PLlabelled_reconstructed.html").read_text(encoding="utf-8")
+
+    def rows(self, page=None):
+        return rm.parse_landing_page("PL", page or self.PAGE, "t")
+
+    def test_every_trip_is_one_row_with_every_field(self):
+        rows = self.rows()
+        self.assertEqual(len(rows), 16)          # a return date never becomes a second row
+        r = next(r for r in rows if r["dep"] == "2027-05-05")
+        self.assertEqual((r["boat"], r["ttype"], r["deptime"], r["ret"], r["rettime"], r["cap"],
+                          r["price"], r["spots"]),
+                         ("New Lo-An", "2 Day", "10:00 AM", "2027-05-07", "6:00 AM", "25", "$879.75", "23"))
+        for r in rows:
+            self.assertTrue(r["boat"] and r["ret"] and r["rettime"], r)
+            self.assertNotIn(r["ttype"], ("", "Departs"))
+
+    def test_the_multi_day_boats_are_kept_again(self):
+        kept = [r for r in self.rows() if rm.keep(r)[0]]
+        self.assertEqual(len(kept), 9)
+        self.assertEqual({r["boat"] for r in kept}, {"New Lo-An"})
+
+    def test_a_dashed_charter_is_marked_chartered(self):
+        r = next(r for r in self.rows() if r["dep"] == "2027-07-04")
+        self.assertEqual((r["ttype"], r["cap"], r["price"], r["spots"]), ("3 Day Charter", "", "", "Chartered"))
+
+    def test_glued_labels_and_joined_date_times_read_the_same(self):
+        glued = self.PAGE.replace("</dt><dd>", " ").replace("<br>", " ")
+        for label in ("Load", "Price", "Spots"):
+            glued = glued.replace(f"<dt>{label} ", f"<dt>{label}")
+        self.assertIn("<dt>Load25</dd>", glued)
+        self.assertEqual(self.rows(glued), self.rows())
+
+    def test_unlabelled_pages_are_returned_untouched(self):
+        for code in ("FL", "SF", "PL"):
+            page = next(FIX.glob(f"{code}_*")).read_text(encoding="utf-8", errors="ignore")
+            lines = rm.visible_lines(page)
+            self.assertIs(rm.strip_labels(lines), lines, code)
+            self.assertEqual(rm.unreadable_reason(load(code)), "", code)
+
+    def test_a_layout_the_parser_cannot_read_is_stale_not_ok(self):
+        """What should have happened on 2026-12-13: keep last week's trips and say so."""
+        with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as fx:
+            for f in FIX.iterdir():
+                (Path(fx) / f.name).write_bytes(f.read_bytes())
+            argv = ["--offline", fx, "--data", d, "--dry-run", "--skip-longrange", "--skip-baja"]
+            self.assertEqual(rm.main(argv), 0)
+            before = json.loads((Path(d) / "last_run.json").read_text())["per_landing"]["PL"]["kept"]
+            self.assertGreater(before, 0)
+            (Path(fx) / "PL_page1.html").write_text(
+                self.PAGE.replace("Departs", "Leaves").replace("Returns", "Home"), encoding="utf-8")
+            self.assertEqual(rm.main(argv), 2)
+            pl = json.loads((Path(d) / "last_run.json").read_text())["per_landing"]["PL"]
+            self.assertEqual((pl["status"], pl["kept"]), ("stale", before))
+            self.assertIn("layout", pl["error"])
+
+
 class RuleTests(unittest.TestCase):
     def row(self, **kw):
         base = dict(landing="FL", boat="Tomahawk", ttype="1.5 Day", dep="2026-09-04", deptime="6:00 PM",
@@ -138,6 +198,12 @@ class RuleTests(unittest.TestCase):
         self.assertEqual((rows[1]["cap"], rows[1]["cap_source"]), ("29", "boat-max"))
         self.assertEqual((rows[2]["cap"], rows[2]["cap_source"]), (str(rm.DEFAULT_CAP), "default"))
         self.assertEqual(table["FL|tomahawk"], 29)
+
+    def test_a_zero_load_is_a_placeholder_not_a_capacity(self):
+        """Point Loma prints Load 0 on unopened trips; a capacity of 0 fails the page tests."""
+        rows = [self.row(cap="29"), self.row(cap="0", dep="2026-09-10")]
+        rm.apply_capacity(rows, {})
+        self.assertEqual((rows[1]["cap"], rows[1]["cap_source"]), ("29", "boat-max"))
 
 
 class PipelineTests(unittest.TestCase):
@@ -727,6 +793,25 @@ class BajaPipelineTests(unittest.TestCase):
         self.assertNotIn("Ancient Trip", [r["name"] for r in rows])
         for r in rows:
             self.assertGreaterEqual(r.get("ret") or r["dep"], "2026-12-07")
+
+    def test_a_trip_the_page_left_nameless_still_gets_a_name(self):
+        """Baja Star posts 2027-12-01 with no name since 2026-12-27; a blank one fails the page
+        tests. The last published name stands in only when it is plainly the same trip."""
+        new = dict(name="", dep="2027-12-01", ret="2027-12-07", days=5.5)
+        old = dict(name="ROUND TRIP CABO OPEN CHARTER", ret="2027-12-07", days=5.5)
+        self.assertEqual(rm.baja_name(new, old), "ROUND TRIP CABO OPEN CHARTER")
+        self.assertEqual(rm.baja_name(new, dict(old, ret="2027-12-05")), "5.5-Day Trip")
+        self.assertEqual(rm.baja_name(new, None), "5.5-Day Trip")
+        self.assertEqual(rm.baja_name(dict(new, name="LORETO"), old), "LORETO")
+        page = "".join(f"<p>{t}</p>" for t in (
+            "Baja Star", "5.5 Day", "Wed. 12-1-2027", "6:00 PM", "Tue. 12-7-2027", "6:00 AM",
+            "12", "$3,240", "12"))
+        with tempfile.TemporaryDirectory() as fx:
+            (Path(fx) / "BAJA_bajastar.html").write_text(page, encoding="utf-8")
+            out = rm.run_baja(self.args(offline=fx), dt.datetime(2026, 12, 7, 8),
+                              time.monotonic() + 60, self.dir / "none.html")
+        r = next(r for r in out["rows"] if r["dep"] == "2027-12-01")
+        self.assertEqual((r["name"], r["spots"], r["note"]), ("5.5-Day Trip", 12, "name-missing"))
 
     def test_cedros_rows_carry_the_capacity_flag(self):
         rows = [r for r in self.run_it()["rows"] if r["idx"] == 1]
