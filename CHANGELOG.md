@@ -4,6 +4,17 @@ All notable changes to the Saltwater Long Range Trip Planner. Newest first.
 Format follows [Keep a Changelog](https://keepachangelog.com/); dates are America/Los_Angeles.
 Gitignored data/output files are never committed.
 
+## [2026-12-31] — Load a blocked landing from the browser
+
+### Added
+- **`refresh_multiday.py --pages DIR`** reads Fisherman's, Seaforth or Point Loma from pages saved out
+  of Ed's browser, and fetches everything else as usual. Fisherman's Landing has blocked the script
+  since 2026-12-27. Old, cut-off, blocked or incomplete sets leave the landing stale.
+- 4 Python tests for it.
+
+### Fixed
+- `BUILD-PLAN.md` §13 called the Fisherman's Landing 404 temporary. It is a block page.
+
 ## [2026-12-30] — Refresh repair
 
 ### Fixed

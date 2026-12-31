@@ -52,6 +52,8 @@ Usage:
   python3 refresh_multiday.py                   # live fetch, write data/ and both blocks
   python3 refresh_multiday.py --dry-run         # live fetch, write data/ only, leave HTML alone
   python3 refresh_multiday.py --offline DIR     # parse saved pages in DIR instead of fetching
+  python3 refresh_multiday.py --pages DIR       # a landing with saved pages in DIR is read from
+                                                # them; every other source is fetched as usual
   python3 refresh_multiday.py --skip-longrange  # leave the long-range RAW block alone
   python3 refresh_multiday.py --skip-baja       # leave the Baja BAJA block alone
   python3 refresh_multiday.py --html PATH       # planner HTML (default: ./saltwater_trip_planner.html)
@@ -94,6 +96,7 @@ MIN_DAYS = 1.5
 RET_WINDOW = (dt.time(5, 0), dt.time(10, 0))
 HOLD_RATIO = 0.60
 UNREADABLE_RATIO = 0.50  # share of a landing's rows with no return date/time that marks it stale
+SAVED_PAGES_MAX_H = 24  # --pages files older than this are not a fresh reading of the site
 DEFAULT_CAP = 20  # matches the planner's charter default when a boat has no known capacity
 # Share of scraped long-range rows that may fail lr_row_ok before the run counts as partial.
 UNRESOLVED_PARTIAL_RATIO = 0.05
@@ -314,6 +317,40 @@ def unreadable_reason(rows: list[dict]) -> str:
     if bad > UNREADABLE_RATIO * len(rows):
         return f"page layout changed? {bad} of {len(rows)} rows have no return date/time"
     return ""
+
+
+def saved_pages(folder: Path, code: str) -> list[tuple[str, str]]:
+    """(label, text) for every page saved for this landing, or [] when there is none.
+
+    For a landing whose site blocks the script: its pages are read in Ed's own browser and saved
+    as <CODE>_*. A .json file is a Claude in Chrome result (one get_page_text block per page),
+    .html or .txt is one page. Raises when the set is not a complete, fresh reading, so the
+    landing goes stale and keeps its previous rows instead of publishing half a schedule."""
+    pages: list[tuple[str, str]] = []
+    numbers: list[int] = []
+    for f in sorted(folder.glob(f"{code}_*")):
+        age_h = (time.time() - f.stat().st_mtime) / 3600
+        if age_h > SAVED_PAGES_MAX_H:
+            raise RuntimeError(f"saved page {f.name} is {age_h:.0f} h old")
+        body = f.read_text(encoding="utf-8", errors="ignore")
+        texts = [body]
+        if f.suffix == ".json":
+            texts = [b.get("text", "") for b in json.loads(body)
+                     if b.get("text", "").startswith("[get_page_text]")]
+        for text in texts:
+            if is_captcha(text) or "you have been blocked" in text.lower():
+                raise RuntimeError(f"saved page {f.name} is a block page")
+            if "[output truncated at" in text:
+                raise RuntimeError(f"saved page {f.name} is cut off")
+            url = re.search(r"^URL: (\S+)", text, flags=re.M)
+            if url:
+                n = re.search(r"[?&]page=(\d+)", url.group(1))
+                numbers.append(int(n.group(1)) if n else 1)
+            pages.append((f"saved-page{numbers[-1]}" if url else f.name, text))
+    if numbers and sorted(set(numbers)) != list(range(1, max(numbers) + 1)):
+        missing = sorted(set(range(1, max(numbers) + 1)) - set(numbers))
+        raise RuntimeError(f"saved pages are missing page {missing[0]}")
+    return pages
 
 
 def has_next_page(page: str, page_no: int) -> bool:
@@ -1433,7 +1470,18 @@ def run(args) -> int:
                 "last_good": (prev_sources.get(code) or {}).get("last_good", "")}
         rows: list[dict] = []
         try:
-            if args.offline:
+            saved = saved_pages(Path(args.pages), code) if args.pages and src["kind"] != "jsonp" else []
+            if saved:
+                for label, body in saved:
+                    rows += parse_landing_page(code, body, label)
+                    info["pages"] += 1
+                info["via"] = "saved pages"
+                # A set that stops early still parses, so judge it against last time.
+                before = sum(1 for r in prev_kept if r["landing"] == code)
+                now_n = sum(1 for r in dedupe(rows) if keep(r)[0])
+                if now_n < HOLD_RATIO * before:
+                    raise RuntimeError(f"saved pages hold {now_n} trips vs {before} last time")
+            elif args.offline:
                 files = sorted(Path(args.offline).glob(f"{code}_*"))
                 if not files:
                     raise RuntimeError("no offline fixture")
@@ -1638,6 +1686,9 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--dry-run", action="store_true", help="write data/ only; never touch the HTML")
     ap.add_argument("--offline", metavar="DIR", help="parse saved pages named <CODE>_*.html / HM_*.txt from DIR")
+    ap.add_argument("--pages", metavar="DIR",
+                    help="read a landing from pages saved in DIR as <CODE>_*.json/.html/.txt (FL, SF or PL); "
+                         "fetch everything else")
     ap.add_argument("--html", default=str(ROOT / "saltwater_trip_planner.html"))
     ap.add_argument("--force", action="store_true", help="rewrite even if data is unchanged")
     ap.add_argument("--data", metavar="DIR", help="data directory (default: ./data)")
@@ -1645,7 +1696,11 @@ def main(argv=None) -> int:
                     help="multi-day only; leave the long-range RAW block alone")
     ap.add_argument("--skip-baja", action="store_true",
                     help="leave the Baja BAJA block alone")
-    return run(ap.parse_args(argv))
+    args = ap.parse_args(argv)
+    if args.pages and not any(f for c, s in SOURCES.items() if s["kind"] != "jsonp"
+                              for f in Path(args.pages).glob(f"{c}_*")):
+        ap.error(f"--pages: no FL_*, SF_* or PL_* files in {args.pages}")
+    return run(args)
 
 
 if __name__ == "__main__":

@@ -8,6 +8,7 @@ the HTML block writer, and the stale-landing / hold safety nets — with no netw
 import datetime as dt
 import re
 import json
+import os
 import sys
 import tempfile
 import time
@@ -127,6 +128,69 @@ class PointLomaLabelledLayoutTests(unittest.TestCase):
             pl = json.loads((Path(d) / "last_run.json").read_text())["per_landing"]["PL"]
             self.assertEqual((pl["status"], pl["kept"]), ("stale", before))
             self.assertIn("layout", pl["error"])
+
+
+class SavedPagesTests(unittest.TestCase):
+    """--pages: a landing whose site blocks the script is read from pages saved in Ed's browser,
+    and anything short of a complete, fresh set leaves that landing stale."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.data, self.saved = Path(tmp.name) / "data", Path(tmp.name) / "saved"
+        self.data.mkdir()
+        self.saved.mkdir()
+        self.text = "\n".join(rm.visible_lines(
+            next(FIX.glob("FL_*")).read_text(encoding="utf-8", errors="ignore")))
+
+    def block(self, n, text=None):
+        q = "" if n == 1 else f"?page={n}"
+        return {"type": "text", "text": f"[get_page_text] Title: t\nURL: https://x.test/resos/{q}\n---\n"
+                                        + (self.text if text is None else text)}
+
+    def save(self, *blocks):
+        (self.saved / "FL_1.json").write_text(
+            json.dumps([{"type": "text", "text": "[navigate] ok"}, *blocks]), encoding="utf-8")
+
+    def go(self, *extra):
+        code = rm.main(["--offline", str(FIX), "--data", str(self.data), "--dry-run",
+                        "--skip-longrange", "--skip-baja", *extra])
+        return code, json.loads((self.data / "sources.json").read_text())
+
+    def test_browser_text_gives_the_same_trips_as_the_page(self):
+        _, plain = self.go()
+        self.save(self.block(1))
+        code, src = self.go("--pages", str(self.saved))
+        self.assertEqual(code, 0)
+        self.assertEqual((src["FL"]["status"], src["FL"]["via"]), ("ok", "saved pages"))
+        self.assertEqual(src["FL"]["rows_kept"], plain["FL"]["rows_kept"])
+        self.assertGreater(src["FL"]["rows_kept"], 0)
+        self.assertNotIn("via", src["SF"])       # the other landings are read as usual
+
+    def test_an_incomplete_or_blocked_set_is_stale(self):
+        self.go()
+        for blocks, why in (((self.block(1), self.block(3)), "missing page 2"),
+                            ((self.block(1, self.text + "\n[output truncated at 9 of 99 characters."),), "cut off"),
+                            ((self.block(1, "You have been blocked"),), "block page"),
+                            ((self.block(1, self.text[:len(self.text) // 4]),), "last time")):
+            self.save(*blocks)
+            code, src = self.go("--pages", str(self.saved))
+            self.assertEqual((code, src["FL"]["status"]), (2, "stale"), why)
+            self.assertIn(why, src["FL"]["error"])
+            self.assertGreater(src["FL"]["rows_kept"], 0)
+
+    def test_old_saved_pages_are_not_fresh(self):
+        self.go()
+        self.save(self.block(1))
+        old = time.time() - (rm.SAVED_PAGES_MAX_H + 1) * 3600
+        os.utime(self.saved / "FL_1.json", (old, old))
+        _, src = self.go("--pages", str(self.saved))
+        self.assertEqual(src["FL"]["status"], "stale")
+        self.assertIn("h old", src["FL"]["error"])
+
+    def test_a_folder_with_no_landing_pages_is_refused(self):
+        with self.assertRaises(SystemExit):
+            self.go("--pages", str(self.saved))
 
 
 class RuleTests(unittest.TestCase):

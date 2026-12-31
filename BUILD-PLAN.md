@@ -475,7 +475,7 @@ The 2026-12-27 run failed `test-multiday.js` and published nothing. Three separa
 
 | Finding | Evidence | Fix |
 |---|---|---|
-| Fisherman's Landing answered 404, so its rows were kept and marked stale. The page then turned amber as designed, but the test expected amber only from age | Same URL served its 14-page schedule on 2026-12-30 (pages 1, 2 and 14 read); the 404 is treated as temporary. Reproduced: the old assertion fails on a one-landing-stale page | The test now applies the page's own rule (not ok, or older than 14 days), as the other two stamps' tests already did. This is F1 as written: healthy landings publish |
+| Fisherman's Landing answered 404, so its rows were kept and marked stale. The page then turned amber as designed, but the test expected amber only from age | Corrected 2026-12-31: the 404 carries a "You have been blocked" page from the site's security service, so it is a block on the script, not an outage. The same URL opens in a browser (all 14 pages read 2026-12-31; §14). Reproduced: the old assertion fails on a one-landing-stale page | The test now applies the page's own rule (not ok, or older than 14 days), as the other two stamps' tests already did. This is F1 as written: healthy landings publish |
 | Baja Star posts its 2027-12-01 trip with no name | Read on its live page 2026-12-30 | `baja_name`: last published name if return date and length match, else "N-Day Trip"; the CSV note says `name-missing` |
 | Point Loma kept 0 trips from 2026-12-13 while reporting `ok` | Every raw row from 2026-12-13 on has trip type "Departs" and no return date | `strip_labels` reduces the labelled layout to the old one |
 
@@ -490,3 +490,19 @@ more old. The amber stamp names it. Blocking instead froze every other source fo
 **After a failed run, restore `data/` and `README.md` as well as the page.** Reverting only the HTML
 leaves the CSVs ahead of it, so the suite fails on row counts and the next preflight aborts with
 `dirty-tree`.
+
+---
+
+# §14 — Loading a blocked landing from the browser (2026-12-31)
+
+Fisherman's Landing blocks the script but opens in Ed's Chrome. `refresh_multiday.py --pages DIR`
+reads a landing from page text saved in `DIR` and fetches every other source as usual. Steps:
+`AGENTS.md` Rule 6.
+
+- **Manual on purpose.** The scheduled task never opens a browser or tries to pass a block. It
+  reports `BLOCKED`, ops-watcher alerts Ed, and Ed asks for the load.
+- **Same parser.** The text of the 2026-09-03 fixture gives the same 40 trips as its HTML.
+- **A bad set is stale, not published:** over 24 h old, cut off, a block page, a missing page number,
+  or under 60 % of the landing's last kept trips. Missing *final* pages above that 60 % are not
+  detected, because the saved text does not show the "Next" link.
+- **Landings only** (FL, SF, PL). The long-range and Baja sources would need the same hook.

@@ -272,6 +272,19 @@ months as a result. That claim no longer holds.
   the refresh marks it stale and keeps its previous rows — it does not fail the run — so the
   fallback is a repair path, not part of the weekly job. Re-verify before assuming it is needed:
   `curl -s -o /dev/null -w '%{http_code}' -A '<browser UA>' https://shogun.fishingreservations.net/sales/`
+- **Fisherman's Landing blocks the script since 2026-12-27** (HTTP 404 with a "You have been
+  blocked" page), but opens normally in Ed's Chrome. To load it, or Seaforth or Point Loma, by hand
+  — only when Ed asks, never from the scheduled task:
+  1. Open page 1 in Chrome through Claude in Chrome. If it shows a block page or a CAPTCHA, stop:
+     Ed clears it himself or the landing stays stale.
+  2. Run `get_page_text` (`max_chars` 60000) on every page to the last (`?page=N`, about 2 s apart),
+     seven pages per `browser_batch`. A result that large is saved to a file; never retype it.
+  3. Copy those files to `data/hold/pages-<date>/FL_1.json`, `FL_2.json` (or `SF_`, `PL_`), then run
+     `python3 refresh_multiday.py --pages data/hold/pages-<date>`.
+  4. Pages over 24 h old, cut off, blocked, with a page number missing, or holding under 60 % of
+     last time's trips leave the landing stale. It cannot see that the *last* pages are missing, so
+     check that the final page has no "Next" link.
+  Long-range boats and Baja outfits have no `--pages` path yet.
 
 ---
 
