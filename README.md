@@ -58,14 +58,14 @@ This dashboard was built to answer three questions at a glance:
 | `Saltwater_Fish_Processing_Calculator_v2.xlsx` | Offline per-fish processing-cost workbook (Numbers-compatible) — same engine rules, for use at sea |
 | `refresh_multiday.py` | Fetches all three sets of schedules — four landings → `MULTI`, 11 long-range boats → `RAW`, two Baja outfits → `BAJA` — applies each surface's rules, preserves your curation, writes `data/`. Headless, no browser. |
 | `check_rates.py` | Compares both processors' published cash rates to what the calculator quotes, into `data/rates_check.json`. Reports only — never edits the dashboard. |
-| `tests/test_refresh_multiday.py` | 85 offline tests for both scripts (parsers for all three surfaces, rules, capacity fill, dedupe, block writers, stale/hold safety nets, Baja isolation) using saved pages in `tests/fixtures/` |
+| `tests/test_refresh_multiday.py` | 86 offline tests for both scripts (parsers for all three surfaces, rules, capacity fill, dedupe, block writers, stale/hold safety nets, Baja isolation) using saved pages in `tests/fixtures/` |
 | `data/multiday_trips.csv` | Latest kept multi-day rows (1.5-day+, returning 5–10 AM, long-range boats removed) — the audit copy of what the planner shows |
 | `data/landing_trips_raw.csv` | Every trip parsed from the four landings before filtering, for audit |
 | `data/longrange_trips.csv`, `data/baja_trips.csv` | Latest long-range and Baja rows — the audit copy of what each tab shows |
 | `data/boat_capacity.json`, `data/*_sources.json`, `data/last_run.json`, `data/refresh.log` | Per-boat max capacity (fills chartered rows), per-source fetch status and last-good date, last-run summary for the scheduled task, append-only run log |
 | `BUILD-PLAN.md` | The data-refresh design: §1–10 the 2026-09 multi-day work (problem, decisions, data sources, safety nets, phase gate results), §11 the 2026-11 extension to the long-range boats and processor rates, §12 the 2026-12 Baja Trips tab |
 | `README.md` | This file |
-| `tests/fixtures/` | Saved pages the offline tests parse instead of fetching — four landings (2026-09-03), three boats and both rate pages (2026-11-08), both Baja outfits (2026-12-07), plus Point Loma's December 2026 layout, reconstructed |
+| `tests/fixtures/` | Saved pages the offline tests parse instead of fetching — four landings (2026-09-03), three boats and both rate pages (2026-11-08), both Baja outfits (2026-12-07), plus December 2026 layouts of Point Loma (reconstructed) and Fisherman's Processing |
 | `CHANGELOG.md` | Version history in Keep a Changelog format, newest first |
 | `llms.txt` | Machine-readable index of the repo's docs for AI agents |
 | `.gitignore` | Keeps `data/hold/`, `data/last-success`, secrets/local config (`.env*`, `CONFIG.local.md`), caches and OS noise out of git |

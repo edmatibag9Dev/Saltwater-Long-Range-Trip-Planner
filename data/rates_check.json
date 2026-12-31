@@ -1,14 +1,8 @@
 {
-  "outcome": "changed",
+  "outcome": "no-change",
   "per_processor": {
     "fp": {
-      "diffs": [
-        {
-          "field": "small",
-          "scraped": 1.95,
-          "stored": 2.8
-        }
-      ],
+      "diffs": [],
       "error": "",
       "http": 200,
       "name": "Fisherman's Processing",
@@ -17,11 +11,11 @@
         "box": 65.0,
         "can": 5.5,
         "collar": 5.0,
-        "fillet": null,
+        "fillet": 3.5,
         "gillgut": 1.55,
-        "handling": null,
+        "handling": 75.0,
         "jerky": 4.5,
-        "small": 1.95,
+        "small": 2.8,
         "smoke": 3.5
       },
       "status": "ok",
@@ -37,10 +31,7 @@
         "small": 2.8,
         "smoke": 3.5
       },
-      "unreadable": [
-        "fillet",
-        "handling"
-      ]
+      "unreadable": []
     },
     "fs": {
       "diffs": [],
@@ -76,5 +67,5 @@
     }
   },
   "rate_date": "November 2026",
-  "ts": "2026-12-13T07:24:14-08:00"
+  "ts": "2026-12-31T10:00:20-08:00"
 }

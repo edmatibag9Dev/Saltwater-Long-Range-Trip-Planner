@@ -989,12 +989,22 @@ class RateCheckTests(unittest.TestCase):
         processor moved its prices or PROCESSORS has drifted back to a credit-column value."""
         _, stored = self.cr.stored_rates(PLANNER)
         for key, extract in (("fp", self.cr.extract_fp), ("fs", self.cr.extract_fs)):
-            page = next(FIX.glob(f"{key}*")).read_text(encoding="utf-8", errors="ignore")
-            scraped = extract(rm.visible_lines(page))
-            for field, want in stored[key]["rates"].items():
-                self.assertIsNotNone(scraped.get(field), f"{key}.{field} unreadable")
-                self.assertAlmostEqual(scraped[field], want, places=2,
-                                       msg=f"{key}.{field}: page {scraped[field]} vs stored {want}")
+            for f in sorted(FIX.glob(f"{key}*")):      # every layout the page has had
+                scraped = extract(rm.visible_lines(f.read_text(encoding="utf-8", errors="ignore")))
+                for field, want in stored[key]["rates"].items():
+                    self.assertIsNotNone(scraped.get(field), f"{f.name} {field} unreadable")
+                    self.assertAlmostEqual(scraped[field], want, places=2,
+                                           msg=f"{f.name} {field}: page {scraped[field]} vs stored {want}")
+
+    def test_two_rates_on_one_line_are_read_separately(self):
+        """Fisherman's December 2026 page puts both size rates on one line. Reading the first
+        figure for both reported a cut from 2.80 to 1.95 every week from 2026-12-13. A real
+        change to the second figure must still be seen."""
+        page = (FIX / "fp_2026-12-31.html").read_text(encoding="utf-8")
+        got = self.cr.extract_fp(rm.visible_lines(page))
+        self.assertEqual((got["big"], got["small"], got["fillet"], got["handling"]), (1.95, 2.80, 3.50, 75.0))
+        moved = self.cr.extract_fp(rm.visible_lines(page.replace("$2.80", "$2.95")))
+        self.assertEqual((moved["big"], moved["small"]), (1.95, 2.95))
 
     def test_credit_column_is_never_what_gets_stored(self):
         """Fisherman's credit column is exactly cash x 1.03. If a stored rate ever equals

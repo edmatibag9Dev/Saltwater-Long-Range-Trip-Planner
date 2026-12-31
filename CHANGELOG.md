@@ -14,6 +14,10 @@ Gitignored data/output files are never committed.
 
 ### Fixed
 - `BUILD-PLAN.md` §13 called the Fisherman's Landing 404 temporary. It is a block page.
+- **`check_rates.py` no longer reports a Fisherman's Processing price cut that never happened.** Its
+  redesigned page puts both size rates on one line, and the script took the first figure ($1.95) for
+  both. It also reads the reworded fillet and handling lines again. No stored rate changed. One test
+  and a saved copy of the new page added.
 
 ## [2026-12-30] — Refresh repair
 

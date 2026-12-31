@@ -95,18 +95,22 @@ def price_before(lines: list[str], label: str) -> float | None:
 
 
 def extract_fp(lines: list[str]) -> dict:
-    """Fisherman's labels every rate on the same line as the figure."""
+    """Fisherman's labels every rate on the same line as the figure. Since December 2026 one
+    line carries two of them ("$1.95 per pound for fish 12 pounds & larger; $2.80 for fish under
+    12 pounds; ..."), so each clause is read on its own. Reading the whole line gave the first
+    figure for both and reported a price cut that never happened. Both layouts are supported."""
+    lines = [c.strip() for l in lines for c in l.split(";")]
     return {
         "big":      last_match(lines, r"Fish 12 Pounds .* larger"),
         "small":    last_match(lines, r"Fish Under 12 Pounds"),
-        "fillet":   last_match(lines, r"^Fillets\b"),
+        "fillet":   last_match(lines, r"^(Clean up & Package )?Fillets\b"),
         "gillgut":  price_after(lines, r"^Gill, gut"),
         "collar":   price_after(lines, r"^Collars\s*$"),
         "can":      last_match(lines, r"weighing 15 pounds or more"),
         "smoke":    last_match(lines, r"Mesquite smoke after 6-hour soak"),
         "jerky":    last_match(lines, r"Mesquite smoke after thinly sliced"),
         "box":      last_match(lines, r"21x17x14"),
-        "handling": last_match(lines, r"handling fees applied for every location"),
+        "handling": last_match(lines, r"^\$[\d.,]+ handling fees?\b"),
     }
 
 
