@@ -1,8 +1,8 @@
 {
   "baja": {
     "digest": "7c4e3a400fb708e3",
-    "html_written": true,
-    "outcome": "landed",
+    "html_written": false,
+    "outcome": "already-landed",
     "per_outfit": {
       "bajastar": {
         "error": "",
@@ -22,11 +22,11 @@
     "rows_kept": 132,
     "unresolved": 0
   },
-  "digest": "e18d51c8521e0be1",
+  "digest": "86e6cb65697da4ff",
   "dry_run": false,
   "html_written": true,
   "longrange": {
-    "digest": "4276c145d4d87daf",
+    "digest": "08f76f7d02d77ca8",
     "dropped_future": 0,
     "html_written": true,
     "outcome": "landed",
@@ -43,7 +43,7 @@
         "error": "",
         "kept": 69,
         "name": "Excel",
-        "raw": 39,
+        "raw": 38,
         "status": "ok",
         "unresolved": 0
       },
@@ -75,7 +75,7 @@
         "error": "",
         "kept": 74,
         "name": "Royal Polaris",
-        "raw": 45,
+        "raw": 44,
         "status": "ok",
         "unresolved": 1
       },
@@ -99,7 +99,7 @@
         "error": "",
         "kept": 97,
         "name": "Shogun",
-        "raw": 59,
+        "raw": 58,
         "status": "ok",
         "unresolved": 0
       },
@@ -125,78 +125,78 @@
     "unresolved": 2
   },
   "multiday": {
-    "digest": "e18d51c8521e0be1",
+    "digest": "86e6cb65697da4ff",
     "html_written": true,
-    "outcome": "partial",
+    "outcome": "landed",
     "per_landing": {
       "FL": {
-        "error": "http 404 on page 1",
-        "kept": 377,
-        "pages": 0,
-        "raw": 377,
-        "status": "stale"
+        "error": "",
+        "kept": 378,
+        "pages": 14,
+        "raw": 672,
+        "status": "ok"
       },
       "HM": {
         "error": "",
-        "kept": 416,
+        "kept": 417,
         "pages": 1,
-        "raw": 656,
+        "raw": 677,
         "status": "ok"
       },
       "PL": {
         "error": "",
         "kept": 101,
         "pages": 16,
-        "raw": 310,
+        "raw": 306,
         "status": "ok"
       },
       "SF": {
         "error": "",
-        "kept": 7,
+        "kept": 6,
         "pages": 5,
-        "raw": 117,
+        "raw": 122,
         "status": "ok"
       }
     },
-    "prev_rows_kept": 768,
+    "prev_rows_kept": 901,
     "rows_carried": 0,
-    "rows_kept": 901,
-    "rows_raw": 1460
+    "rows_kept": 902,
+    "rows_raw": 1775
   },
-  "outcome": "partial",
+  "outcome": "landed",
   "per_landing": {
     "FL": {
-      "error": "http 404 on page 1",
-      "kept": 377,
-      "pages": 0,
-      "raw": 377,
-      "status": "stale"
+      "error": "",
+      "kept": 378,
+      "pages": 14,
+      "raw": 672,
+      "status": "ok"
     },
     "HM": {
       "error": "",
-      "kept": 416,
+      "kept": 417,
       "pages": 1,
-      "raw": 656,
+      "raw": 677,
       "status": "ok"
     },
     "PL": {
       "error": "",
       "kept": 101,
       "pages": 16,
-      "raw": 310,
+      "raw": 306,
       "status": "ok"
     },
     "SF": {
       "error": "",
-      "kept": 7,
+      "kept": 6,
       "pages": 5,
-      "raw": 117,
+      "raw": 122,
       "status": "ok"
     }
   },
-  "prev_rows_kept": 768,
+  "prev_rows_kept": 901,
   "rows_carried": 0,
-  "rows_kept": 901,
-  "rows_raw": 1460,
-  "ts": "2026-12-30T08:42:31-08:00"
+  "rows_kept": 902,
+  "rows_raw": 1775,
+  "ts": "2026-12-31T09:43:19-08:00"
 }

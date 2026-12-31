@@ -58,7 +58,7 @@ This dashboard was built to answer three questions at a glance:
 | `Saltwater_Fish_Processing_Calculator_v2.xlsx` | Offline per-fish processing-cost workbook (Numbers-compatible) — same engine rules, for use at sea |
 | `refresh_multiday.py` | Fetches all three sets of schedules — four landings → `MULTI`, 11 long-range boats → `RAW`, two Baja outfits → `BAJA` — applies each surface's rules, preserves your curation, writes `data/`. Headless, no browser. |
 | `check_rates.py` | Compares both processors' published cash rates to what the calculator quotes, into `data/rates_check.json`. Reports only — never edits the dashboard. |
-| `tests/test_refresh_multiday.py` | 81 offline tests for both scripts (parsers for all three surfaces, rules, capacity fill, dedupe, block writers, stale/hold safety nets, Baja isolation) using saved pages in `tests/fixtures/` |
+| `tests/test_refresh_multiday.py` | 85 offline tests for both scripts (parsers for all three surfaces, rules, capacity fill, dedupe, block writers, stale/hold safety nets, Baja isolation) using saved pages in `tests/fixtures/` |
 | `data/multiday_trips.csv` | Latest kept multi-day rows (1.5-day+, returning 5–10 AM, long-range boats removed) — the audit copy of what the planner shows |
 | `data/landing_trips_raw.csv` | Every trip parsed from the four landings before filtering, for audit |
 | `data/longrange_trips.csv`, `data/baja_trips.csv` | Latest long-range and Baja rows — the audit copy of what each tab shows |
@@ -143,14 +143,15 @@ Estimate and compare what your catch will cost to process at two San Diego proce
 
 ### Update / Refresh Instructions
 
-One command refreshes every trip on the dashboard. Nothing needs a browser — all 18 sources load
-headlessly:
+One command refreshes every trip on the dashboard. Only Fisherman's Landing, which blocks the
+script, needs a browser; the other 17 sources load headlessly:
 
 ```
 python3 refresh_multiday.py                  # fetch, write data/, update ALL THREE data blocks
 python3 refresh_multiday.py --dry-run        # fetch and write data/ only, leave the page alone
 python3 refresh_multiday.py --skip-longrange # leave the long-range RAW block alone
 python3 refresh_multiday.py --skip-baja      # leave the Baja BAJA block alone
+python3 refresh_multiday.py --pages DIR      # read a blocked landing from saved browser pages
 python3 check_rates.py                       # compare the processors' published rates (reports only)
 node test-multiday.js                        # dashboard integration tests
 python3 tests/test_refresh_multiday.py       # offline tests against saved pages
@@ -262,9 +263,9 @@ platform above, the same one the landings and long-range boats use. Cedros publi
 season (2026–2028 at the last check; 2029 was a 404); the refresh tries the current year and the two
 after it, so a new season appears on its own.
 
-**Last multi-day refresh:** 2026-12-30 (updated automatically by `refresh_multiday.py`)
+**Last multi-day refresh:** 2026-12-31 (updated automatically by `refresh_multiday.py`)
 
-**Last long-range refresh:** 2026-12-30 (updated automatically by `refresh_multiday.py`)
+**Last long-range refresh:** 2026-12-31 (updated automatically by `refresh_multiday.py`)
 
 **Last Baja refresh:** 2026-12-30 (updated automatically by `refresh_multiday.py`)
 
